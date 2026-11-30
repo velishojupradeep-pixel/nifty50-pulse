@@ -117,6 +117,34 @@ class NSEOptionChainProvider:
         except Exception:
             pass
 
+        # Fallback 1: Live expiries from Groww public option chain (works on cloud IPs)
+        try:
+            g_resp = self.session.get(
+                "https://groww.in/v1/api/option_chain_service/v1/option_chain/nifty",
+                headers={"Accept": "application/json", "Referer": "https://groww.in/"},
+                timeout=8,
+            )
+            if g_resp.status_code == 200:
+                g_dates = (
+                    g_resp.json()
+                    .get("optionChain", {})
+                    .get("expiryDetailsDto", {})
+                    .get("expiryDates", [])
+                )
+                converted = []
+                for d_str in g_dates:
+                    try:
+                        converted.append(datetime.strptime(d_str, "%Y-%m-%d").strftime("%d-%b-%Y"))
+                    except Exception:
+                        pass
+                active_g = self.filter_active_expiries(converted)
+                if active_g:
+                    self.disk_cache["expiries"] = active_g
+                    self._save_disk_cache()
+                    return active_g
+        except Exception:
+            pass
+
         # Return disk cached official expiries strictly filtered for active non-expired dates
         cached = self.filter_active_expiries(self.disk_cache.get("expiries", []))
         if cached:
@@ -124,6 +152,112 @@ class NSEOptionChainProvider:
 
         # Dynamic calendar fallback
         return self.generate_fallback_expiries()
+
+    def _fetch_from_groww(self, expiry: str) -> Optional[Dict[str, Any]]:
+        """Live fallback via Groww public NSE option chain API (works on cloud hosting IPs)."""
+        try:
+            iso_exp = datetime.strptime(expiry.strip(), "%d-%b-%Y").strftime("%Y-%m-%d")
+            url = f"https://groww.in/v1/api/option_chain_service/v1/option_chain/nifty?expiry={iso_exp}"
+            resp = self.session.get(
+                url,
+                headers={"Accept": "application/json", "Referer": "https://groww.in/"},
+                timeout=10,
+            )
+            if resp.status_code != 200:
+                return None
+            oc = resp.json().get("optionChain", {})
+            raw_chains = oc.get("optionChains", [])
+            if not raw_chains:
+                return None
+
+            strikes_map: Dict[int, Dict[str, Any]] = {}
+            total_ce_oi = 0
+            total_pe_oi = 0
+            best_atm_diff = float("inf")
+            best_atm_spot = 0.0
+            latest_epoch = 0
+
+            for item in raw_chains:
+                raw_sp = int(item.get("strikePrice", 0))
+                strike = raw_sp // 100 if raw_sp > 100000 else raw_sp
+                if strike <= 0:
+                    continue
+                ce = item.get("callOption") or {}
+                pe = item.get("putOption") or {}
+
+                ce_price = float(ce.get("ltp", 0.0) or 0.0)
+                pe_price = float(pe.get("ltp", 0.0) or 0.0)
+                ce_oi = int(ce.get("openInterest", 0) or 0)
+                pe_oi = int(pe.get("openInterest", 0) or 0)
+                ce_chg = float(ce.get("dayChange", 0.0) or 0.0)
+                pe_chg = float(pe.get("dayChange", 0.0) or 0.0)
+
+                latest_epoch = max(
+                    latest_epoch,
+                    int(ce.get("lastTradeTime", 0) or 0),
+                    int(pe.get("lastTradeTime", 0) or 0),
+                )
+
+                total_ce_oi += ce_oi
+                total_pe_oi += pe_oi
+
+                if ce_price > 0 and pe_price > 0:
+                    diff = abs(ce_price - pe_price)
+                    if diff < best_atm_diff:
+                        best_atm_diff = diff
+                        best_atm_spot = strike + ce_price - pe_price
+
+                strikes_map[strike] = {
+                    "strike": strike,
+                    "ce_ltp": ce_price,
+                    "ce_iv": 0.0,
+                    "ce_oi": ce_oi,
+                    "ce_change": ce_chg,
+                    "pe_ltp": pe_price,
+                    "pe_iv": 0.0,
+                    "pe_oi": pe_oi,
+                    "pe_change": pe_chg,
+                }
+
+            if not strikes_map:
+                return None
+
+            underlying = round(best_atm_spot, 2) if best_atm_spot > 0 else 25800.0
+            atm_strike = int(round(underlying / 50.0) * 50)
+            atm_data = strikes_map.get(atm_strike, {})
+            atm_straddle = round(
+                atm_data.get("ce_ltp", 0.0) + atm_data.get("pe_ltp", 0.0), 2
+            )
+            pcr = round(total_pe_oi / max(total_ce_oi, 1), 2)
+            max_pain = self._calculate_max_pain(strikes_map)
+            ts_str = (
+                datetime.fromtimestamp(latest_epoch).strftime("%d-%b-%Y %H:%M:%S")
+                if latest_epoch > 0
+                else time.strftime("%d-%b-%Y %H:%M:%S")
+            )
+
+            result = {
+                "is_live_nse": True,
+                "expiry": expiry,
+                "timestamp": ts_str,
+                "underlying": underlying,
+                "atm_strike": atm_strike,
+                "atm_straddle": atm_straddle,
+                "pcr": pcr,
+                "max_pain": max_pain,
+                "strikes_map": strikes_map,
+                "total_ce_oi": total_ce_oi,
+                "total_pe_oi": total_pe_oi,
+            }
+            serializable_strikes = {str(k): v for k, v in strikes_map.items()}
+            self.disk_cache[f"chain_{expiry}"] = {
+                **result,
+                "strikes_map": serializable_strikes,
+            }
+            self._save_disk_cache()
+            return result
+        except Exception:
+            return None
 
     def fetch_live_option_chain(self, expiry: str) -> Dict[str, Any]:
         """
@@ -213,6 +347,11 @@ class NSEOptionChainProvider:
 
         except Exception:
             pass
+
+        # Live Fallback 2: Groww public NSE option chain API (works on Streamlit Cloud IPs)
+        groww_res = self._fetch_from_groww(expiry)
+        if groww_res:
+            return groww_res
 
         # If live fetch timed out or blocked by cloud hosting IP, return last saved authentic NSE snapshot or seed
         cached_chain = self.disk_cache.get(f"chain_{expiry}")
