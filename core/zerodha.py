@@ -4,6 +4,7 @@ Fetches live NFO NIFTY option positions via Kite Connect REST API v3 (or parses
 Kite Web CSV export) and normalizes them into Active Positions format.
 """
 
+import os
 import re
 import csv
 import io
@@ -14,6 +15,31 @@ import requests
 from core.positions import NIFTY_LOT_SIZE
 
 KITE_API_BASE = "https://api.kite.trade"
+
+
+def get_kite_credentials(
+    session_api_key: Optional[str] = None,
+    session_api_secret: Optional[str] = None,
+    session_access_token: Optional[str] = None,
+) -> Tuple[str, str, str]:
+    """Resolves Zerodha Kite API Key, Secret, and Access Token from session, st.secrets, or env."""
+    api_key = (session_api_key or "").strip() or os.environ.get("KITE_API_KEY", "").strip()
+    api_secret = (session_api_secret or "").strip() or os.environ.get("KITE_API_SECRET", "").strip()
+    access_token = (session_access_token or "").strip() or os.environ.get("KITE_ACCESS_TOKEN", "").strip()
+
+    try:
+        import streamlit as st
+
+        if not api_key and "KITE_API_KEY" in st.secrets:
+            api_key = str(st.secrets["KITE_API_KEY"]).strip()
+        if not api_secret and "KITE_API_SECRET" in st.secrets:
+            api_secret = str(st.secrets["KITE_API_SECRET"]).strip()
+        if not access_token and "KITE_ACCESS_TOKEN" in st.secrets:
+            access_token = str(st.secrets["KITE_ACCESS_TOKEN"]).strip()
+    except Exception:
+        pass
+
+    return api_key, api_secret, access_token
 
 MONTH_MAP = {
     "1": "Jan", "2": "Feb", "3": "Mar", "4": "Apr", "5": "May", "6": "Jun",

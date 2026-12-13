@@ -19,7 +19,12 @@ from core.technicals import TechnicalAnalyzer
 from core.macro import MacroEventsProvider
 from core.positions import PositionManager, NIFTY_LOT_SIZE
 from core.auth import SupabaseAuthClient
-from core.zerodha import fetch_kite_positions, exchange_request_token, parse_kite_csv
+from core.zerodha import (
+    get_kite_credentials,
+    fetch_kite_positions,
+    exchange_request_token,
+    parse_kite_csv,
+)
 from core.gemini_advisor import (
     AI_PROVIDERS,
     get_provider_api_key,
@@ -243,6 +248,79 @@ if "pending_cookie_op" in st.session_state:
                 cookie_ctrl.remove("nifty_pulse_session", path="/", same_site="lax")
         except Exception:
             pass
+
+# Restore Zerodha Kite credentials & daily access token from cookie / st.secrets
+if "kite_initialized" not in st.session_state:
+    st.session_state["kite_initialized"] = True
+    sec_k, sec_s, sec_t = get_kite_credentials()
+    raw_kite_cookie = cookie_ctrl.get("nifty_kite_cfg")
+    if raw_kite_cookie:
+        try:
+            kc = json.loads(base64.urlsafe_b64decode(str(raw_kite_cookie).encode("ascii")).decode("utf-8"))
+            st.session_state.setdefault("kite_api_key", kc.get("k", "") or sec_k)
+            st.session_state.setdefault("kite_api_secret", kc.get("s", "") or sec_s)
+            st.session_state.setdefault("kite_access_token", kc.get("t", "") or sec_t)
+            st.session_state.setdefault("kite_auto_sync", bool(kc.get("a", True)))
+        except Exception:
+            pass
+    if sec_k and not st.session_state.get("kite_api_key"):
+        st.session_state["kite_api_key"] = sec_k
+    if sec_s and not st.session_state.get("kite_api_secret"):
+        st.session_state["kite_api_secret"] = sec_s
+    if sec_t and not st.session_state.get("kite_access_token"):
+        st.session_state["kite_access_token"] = sec_t
+    st.session_state.setdefault("kite_auto_sync", True)
+
+
+def _save_kite_cookie():
+    payload = json.dumps(
+        {
+            "k": st.session_state.get("kite_api_key", ""),
+            "s": st.session_state.get("kite_api_secret", ""),
+            "t": st.session_state.get("kite_access_token", ""),
+            "a": bool(st.session_state.get("kite_auto_sync", True)),
+        },
+        separators=(",", ":"),
+    ).encode("utf-8")
+    st.session_state["pending_kite_cookie"] = base64.urlsafe_b64encode(payload).decode("ascii")
+
+
+# Intercept Zerodha Kite 1-Click Login Redirect (?request_token=...)
+try:
+    _qp_req_token = st.query_params.get("request_token", "")
+except Exception:
+    _qp_req_token = ""
+
+if _qp_req_token:
+    k_key, k_sec, _ = get_kite_credentials(
+        st.session_state.get("kite_api_key", ""),
+        st.session_state.get("kite_api_secret", ""),
+    )
+    if k_key and k_sec:
+        ok_ex, msg_ex, new_tok = exchange_request_token(k_key, k_sec, _qp_req_token)
+        if ok_ex and new_tok:
+            st.session_state["kite_api_key"] = k_key
+            st.session_state["kite_api_secret"] = k_sec
+            st.session_state["kite_access_token"] = new_tok
+            st.session_state["kite_just_connected"] = True
+            st.session_state["kite_last_sync_ts"] = 0.0
+            _save_kite_cookie()
+        else:
+            st.session_state["kite_sync_error"] = msg_ex
+    else:
+        st.session_state["kite_sync_error"] = (
+            "Received Kite request_token, but API Key / API Secret is missing. "
+            "Save your API Key & Secret once below, then click 1-Click Login again."
+        )
+    try:
+        st.query_params.clear()
+    except Exception:
+        pass
+
+if "pending_kite_cookie" in st.session_state:
+    k_cook_val = st.session_state.pop("pending_kite_cookie")
+    if k_cook_val:
+        cookie_ctrl.set("nifty_kite_cfg", k_cook_val, path="/", max_age=2592000, same_site="lax")
 
 # --- SIDEBAR CONFIGURATION ---
 st.sidebar.title("⚡ Option Radar Settings")
@@ -816,10 +894,70 @@ atm_default = int(round(ltp / 50.0) * 50) if ltp > 0 else 25200
 strike_choices = list(range(atm_default - 1200, atm_default + 1250, 50))
 default_ce_idx = strike_choices.index(atm_default + 200) if (atm_default + 200) in strike_choices else len(strike_choices) // 2
 
-with st.expander("🔗 Sync Positions from Zerodha Kite (API or CSV Export)", expanded=False):
-    z_tab1, z_tab2 = st.tabs(["⚡ Kite Connect API", "📄 Kite Web CSV Upload"])
+# Auto-sync Zerodha positions when connected & auto-sync enabled (or right after 1-click redirect)
+_kite_k, _kite_s, _kite_t = get_kite_credentials(
+    st.session_state.get("kite_api_key", ""),
+    st.session_state.get("kite_api_secret", ""),
+    st.session_state.get("kite_access_token", ""),
+)
+_should_auto_sync = bool(
+    _kite_k
+    and _kite_t
+    and (
+        st.session_state.pop("kite_just_connected", False)
+        or (
+            st.session_state.get("kite_auto_sync", True)
+            and (time.time() - st.session_state.get("kite_last_sync_ts", 0.0) >= 30.0)
+        )
+    )
+)
+if _should_auto_sync:
+    ok_auto, msg_auto, auto_legs = fetch_kite_positions(
+        _kite_k, _kite_t, official_expiries=official_expiries
+    )
+    st.session_state["kite_last_sync_ts"] = time.time()
+    if ok_auto:
+        st.session_state["kite_sync_error"] = ""
+        st.session_state["kite_sync_status"] = f"🟢 {msg_auto} (Synced {time.strftime('%H:%M:%S')})"
+        st.session_state["active_positions"] = pos_manager.clear_positions(
+            user_id=auth_uid, access_token=auth_tok
+        )
+        for zl in auto_legs:
+            st.session_state["active_positions"] = pos_manager.add_position(
+                st.session_state["active_positions"],
+                side=zl["side"],
+                opt_type=zl["type"],
+                strike=zl["strike"],
+                expiry=zl["expiry"],
+                lots=zl["lots"],
+                entry_price=zl["entry_price"],
+                exit_price=zl["exit_price"],
+                user_id=auth_uid,
+                access_token=auth_tok,
+            )
+    else:
+        st.session_state["kite_sync_error"] = msg_auto
+        if "token" in msg_auto.lower() or "expired" in msg_auto.lower() or "invalid" in msg_auto.lower():
+            st.session_state["kite_access_token"] = ""
+            _save_kite_cookie()
+
+with st.expander(
+    "🔗 Sync Positions from Zerodha Kite (1-Click Auto-Sync or CSV)",
+    expanded=bool(st.session_state.get("kite_sync_error")),
+):
+    if st.session_state.get("kite_sync_status"):
+        st.success(st.session_state["kite_sync_status"])
+    if st.session_state.get("kite_sync_error"):
+        st.error(st.session_state["kite_sync_error"])
+
+    z_tab1, z_tab2 = st.tabs(["⚡ 1-Click Kite Auto-Sync", "📄 Kite Web CSV Upload"])
     with z_tab1:
-        zc1, zc2, zc3 = st.columns([1.2, 1.4, 0.9])
+        st.caption(
+            "Set your Kite app Redirect URL once in `developers.kite.trade` to your dashboard URL "
+            "(`https://nifty-50-option.streamlit.app/` or `http://localhost:8501/`). "
+            "After that, click **1-Click Login with Zerodha** each morning and positions sync automatically."
+        )
+        zc1, zc2, zc3 = st.columns([1.1, 1.1, 1.2])
         with zc1:
             z_api_key = st.text_input(
                 "Zerodha API Key",
@@ -828,28 +966,55 @@ with st.expander("🔗 Sync Positions from Zerodha Kite (API or CSV Export)", ex
                 key="z_api_key_in",
             )
         with zc2:
+            z_api_secret = st.text_input(
+                "Zerodha API Secret (for auto-login)",
+                value=st.session_state.get("kite_api_secret", ""),
+                type="password",
+                key="z_api_secret_in",
+            )
+        with zc3:
             z_access_token = st.text_input(
-                "Zerodha Access Token",
+                "Daily Access Token (auto-filled on login)",
                 value=st.session_state.get("kite_access_token", ""),
                 type="password",
                 key="z_access_tok_in",
             )
-        with zc3:
-            z_replace = st.checkbox("Replace current", value=True, key="z_replace_chk")
 
-        zb1, zb2 = st.columns([1.2, 2.3])
+        zb1, zb2, zb3, zb4 = st.columns([1.2, 1.1, 1.1, 1.0])
         with zb1:
-            if st.button("🔄 Sync Zerodha Positions", key="btn_sync_zerodha", use_container_width=True):
+            eff_key = z_api_key.strip() or _kite_k
+            if eff_key:
+                st.link_button(
+                    "🔗 1-Click Login with Zerodha ↗",
+                    f"https://kite.zerodha.com/connect/login?v=3&api_key={eff_key}",
+                    use_container_width=True,
+                )
+            else:
+                st.info("Enter API Key & Secret first")
+        with zb2:
+            if st.button("💾 Save Key & Secret", key="btn_save_kite_cfg", use_container_width=True):
                 st.session_state["kite_api_key"] = z_api_key.strip()
+                st.session_state["kite_api_secret"] = z_api_secret.strip()
                 st.session_state["kite_access_token"] = z_access_token.strip()
+                _save_kite_cookie()
+                st.success("Saved! Click 1-Click Login with Zerodha.")
+                st.rerun()
+        with zb3:
+            if st.button("🔄 Sync Now", key="btn_sync_zerodha", use_container_width=True):
+                st.session_state["kite_api_key"] = z_api_key.strip()
+                st.session_state["kite_api_secret"] = z_api_secret.strip()
+                st.session_state["kite_access_token"] = z_access_token.strip()
+                _save_kite_cookie()
                 ok_z, msg_z, z_legs = fetch_kite_positions(
                     z_api_key, z_access_token, official_expiries=official_expiries
                 )
-                if ok_z and z_legs:
-                    if z_replace:
-                        st.session_state["active_positions"] = pos_manager.clear_positions(
-                            user_id=auth_uid, access_token=auth_tok
-                        )
+                if ok_z:
+                    st.session_state["kite_sync_error"] = ""
+                    st.session_state["kite_sync_status"] = f"🟢 {msg_z} (Synced {time.strftime('%H:%M:%S')})"
+                    st.session_state["kite_last_sync_ts"] = time.time()
+                    st.session_state["active_positions"] = pos_manager.clear_positions(
+                        user_id=auth_uid, access_token=auth_tok
+                    )
                     for zl in z_legs:
                         st.session_state["active_positions"] = pos_manager.add_position(
                             st.session_state["active_positions"],
@@ -863,29 +1028,20 @@ with st.expander("🔗 Sync Positions from Zerodha Kite (API or CSV Export)", ex
                             user_id=auth_uid,
                             access_token=auth_tok,
                         )
-                    st.success(msg_z)
                     st.rerun()
-                elif ok_z:
-                    st.info(msg_z)
                 else:
-                    st.error(msg_z)
-        with zb2:
-            if z_api_key.strip():
-                st.markdown(
-                    f"[Open Kite Login URL to get Request Token ↗](https://kite.zerodha.com/connect/login?v=3&api_key={z_api_key.strip()})"
-                )
-            with st.popover("🔑 Generate Access Token from Request Token"):
-                z_secret = st.text_input("API Secret", type="password", key="z_api_secret_in")
-                z_req_tok = st.text_input("Request Token (from redirect URL)", key="z_req_tok_in")
-                if st.button("Exchange for Access Token", key="btn_kite_exchange"):
-                    ok_ex, msg_ex, new_tok = exchange_request_token(z_api_key, z_secret, z_req_tok)
-                    if ok_ex and new_tok:
-                        st.session_state["kite_api_key"] = z_api_key.strip()
-                        st.session_state["kite_access_token"] = new_tok
-                        st.success(msg_ex)
-                        st.rerun()
-                    else:
-                        st.error(msg_ex)
+                    st.session_state["kite_sync_error"] = msg_z
+                    st.rerun()
+        with zb4:
+            auto_chk = st.checkbox(
+                "⚡ Auto-Sync",
+                value=st.session_state.get("kite_auto_sync", True),
+                key="z_auto_sync_chk",
+                help="Automatically syncs Zerodha positions on every 30s refresh while connected.",
+            )
+            if auto_chk != st.session_state.get("kite_auto_sync", True):
+                st.session_state["kite_auto_sync"] = auto_chk
+                _save_kite_cookie()
 
     with z_tab2:
         st.caption("No Kite Connect API? Export your positions CSV from `kite.zerodha.com/positions` and upload it below.")
