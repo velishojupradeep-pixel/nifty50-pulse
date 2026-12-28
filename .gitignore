@@ -15,6 +15,7 @@ __pycache__/
 .tech_cache.json
 .macro_cache.json
 .active_positions.json
+.kite_holdings_cache.json
 *.cache.json
 .*cache.json
 .DS_Store

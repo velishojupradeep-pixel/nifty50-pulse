@@ -263,3 +263,103 @@ def parse_kite_csv(
         return True, f"Parsed {len(legs)} NIFTY option leg(s) from Kite CSV.", legs
     except Exception as exc:
         return False, f"Failed to parse Kite CSV: {exc}", []
+
+
+def fetch_kite_holdings(
+    api_key: str, access_token: str
+) -> Tuple[bool, str, List[Dict[str, Any]]]:
+    """Fetches equity stock holdings from Zerodha Kite Connect /portfolio/holdings."""
+    api_key = (api_key or "").strip()
+    access_token = (access_token or "").strip()
+    if not (api_key and access_token):
+        return False, "Please connect Zerodha Kite first (API Key & Access Token).", []
+
+    try:
+        resp = requests.get(
+            f"{KITE_API_BASE}/portfolio/holdings",
+            headers={
+                "X-Kite-Version": "3",
+                "Authorization": f"token {api_key}:{access_token}",
+            },
+            timeout=10,
+        )
+        payload = resp.json() if resp.content else {}
+        if resp.status_code != 200 or payload.get("status") != "success":
+            err = payload.get("message") or f"HTTP {resp.status_code} from Kite Holdings API."
+            return False, str(err), []
+
+        raw_holdings = payload.get("data", []) or []
+        stocks: List[Dict[str, Any]] = []
+        for h in raw_holdings:
+            sym = str(h.get("tradingsymbol", "")).strip().upper()
+            if not sym:
+                continue
+            qty = int(h.get("quantity", 0) or 0) + int(h.get("t1_quantity", 0) or 0)
+            if qty <= 0:
+                continue
+            avg_p = float(h.get("average_price", 0.0) or 0.0)
+            ltp = float(h.get("last_price", 0.0) or 0.0)
+            pnl = float(h.get("pnl", (ltp - avg_p) * qty) or 0.0)
+            stocks.append({
+                "symbol": sym,
+                "exchange": str(h.get("exchange", "NSE")).upper(),
+                "qty": qty,
+                "avg_price": round(avg_p, 2),
+                "ltp": round(ltp, 2),
+                "pnl": round(pnl, 2),
+                "day_chg_pct": round(float(h.get("day_change_percentage", 0.0) or 0.0), 2),
+            })
+
+        if not stocks:
+            return True, "Connected to Zerodha, but no active equity holdings were found.", []
+        return True, f"Synced {len(stocks)} stock(s) from Zerodha Kite Holdings.", stocks
+    except Exception as exc:
+        return False, f"Error fetching Kite holdings: {exc}", []
+
+
+def parse_kite_holdings_csv(csv_text: str) -> Tuple[bool, str, List[Dict[str, Any]]]:
+    """Parses holdings CSV exported from Kite Web (kite.zerodha.com/holdings)."""
+    try:
+        reader = csv.DictReader(io.StringIO(csv_text.strip()))
+        if not reader.fieldnames:
+            return False, "Empty or invalid Holdings CSV.", []
+
+        stocks: List[Dict[str, Any]] = []
+        for row in reader:
+            norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+            sym = (
+                norm.get("instrument")
+                or norm.get("symbol")
+                or norm.get("tradingsymbol")
+                or ""
+            ).upper()
+            if not sym:
+                continue
+
+            qty_raw = norm.get("qty.") or norm.get("qty") or norm.get("quantity") or "0"
+            avg_raw = norm.get("avg. cost") or norm.get("avg.") or norm.get("avg") or norm.get("average_price") or "0"
+            ltp_raw = norm.get("ltp") or norm.get("last_price") or "0"
+            try:
+                qty = int(float(qty_raw.replace(",", "")))
+                avg_p = float(avg_raw.replace(",", "").replace("₹", ""))
+                ltp = float(ltp_raw.replace(",", "").replace("₹", "")) if ltp_raw else avg_p
+            except ValueError:
+                continue
+
+            if qty <= 0:
+                continue
+            stocks.append({
+                "symbol": sym,
+                "exchange": "NSE",
+                "qty": qty,
+                "avg_price": round(avg_p, 2),
+                "ltp": round(ltp, 2),
+                "pnl": round((ltp - avg_p) * qty, 2),
+                "day_chg_pct": 0.0,
+            })
+
+        if not stocks:
+            return False, "No valid equity holdings found in the CSV.", []
+        return True, f"Imported {len(stocks)} stock(s) from Kite Holdings CSV.", stocks
+    except Exception as exc:
+        return False, f"Failed to parse Holdings CSV: {exc}", []

@@ -22,9 +22,12 @@ from core.auth import SupabaseAuthClient
 from core.zerodha import (
     get_kite_credentials,
     fetch_kite_positions,
+    fetch_kite_holdings,
     exchange_request_token,
     parse_kite_csv,
+    parse_kite_holdings_csv,
 )
+from core.portfolio_stocks import StockPortfolioAnalyzer
 from core.gemini_advisor import (
     AI_PROVIDERS,
     get_provider_api_key,
@@ -2589,6 +2592,187 @@ st.dataframe(
     use_container_width=True,
     height=450,
 )
+
+st.markdown("---")
+
+# --- SECTION: KITE STOCK PORTFOLIO & BUY / HOLD / SELL ANALYZER ---
+stock_analyzer = StockPortfolioAnalyzer()
+if "kite_holdings" not in st.session_state:
+    st.session_state["kite_holdings"] = stock_analyzer.load_holdings()
+
+# Auto-sync Kite stock holdings once when Kite is connected and holdings haven't been synced this session
+if (
+    _kite_k
+    and _kite_t
+    and not st.session_state.get("kite_holdings_synced_once", False)
+):
+    ok_hk, msg_hk, hk_stocks = fetch_kite_holdings(_kite_k, _kite_t)
+    st.session_state["kite_holdings_synced_once"] = True
+    if ok_hk and hk_stocks:
+        st.session_state["kite_holdings"] = hk_stocks
+        stock_analyzer.save_holdings(hk_stocks)
+        st.session_state["kite_holdings_msg"] = f"🟢 {msg_hk}"
+
+st.subheader("📈 My Kite Stock Portfolio & Buy / Hold / Sell Analyzer")
+st.caption(
+    "Sync your Zerodha Kite equity holdings (via your connected Kite session or Holdings CSV) "
+    "to get live technical & momentum analysis (RSI, 20-EMA, 50-SMA, RVOL) with Buy / Hold / Sell recommendations."
+)
+
+if st.session_state.get("kite_holdings_msg"):
+    st.success(st.session_state["kite_holdings_msg"])
+
+hs_c1, hs_c2, hs_c3 = st.columns([1.2, 1.4, 1.0])
+with hs_c1:
+    if st.button("🔄 Sync Kite Stocks Now", key="btn_sync_kite_stocks", use_container_width=True):
+        if not (_kite_k and _kite_t):
+            st.warning("Please sign in with **🔗 1-Click Login with Zerodha ↗** in the Active Positions section above first, or upload a Holdings CSV.")
+        else:
+            ok_h, msg_h, h_stocks = fetch_kite_holdings(_kite_k, _kite_t)
+            if ok_h:
+                st.session_state["kite_holdings"] = h_stocks
+                stock_analyzer.save_holdings(h_stocks)
+                st.session_state["kite_holdings_msg"] = f"🟢 {msg_h} ({time.strftime('%H:%M:%S')})"
+                st.rerun()
+            else:
+                st.error(msg_h)
+with hs_c2:
+    with st.expander("📄 Or Upload Kite Holdings CSV / Add Stock"):
+        h_tab1, h_tab2 = st.tabs(["📄 Holdings CSV", "➕ Add Stock"])
+        with h_tab1:
+            h_csv = st.file_uploader("Upload holdings.csv from Kite Console/Web", type=["csv"], key="h_csv_up")
+            if h_csv is not None and st.button("📥 Import Holdings CSV", key="btn_import_h_csv"):
+                csv_txt = h_csv.getvalue().decode("utf-8", errors="ignore")
+                ok_hc, msg_hc, hc_stocks = parse_kite_holdings_csv(csv_txt)
+                if ok_hc and hc_stocks:
+                    st.session_state["kite_holdings"] = hc_stocks
+                    stock_analyzer.save_holdings(hc_stocks)
+                    st.session_state["kite_holdings_msg"] = f"🟢 {msg_hc}"
+                    st.rerun()
+                else:
+                    st.error(msg_hc)
+        with h_tab2:
+            with st.form("add_manual_stock_form", clear_on_submit=True):
+                ms1, ms2, ms3 = st.columns(3)
+                with ms1:
+                    m_sym = st.text_input("Symbol (e.g. HDFCBANK)", key="m_stock_sym")
+                with ms2:
+                    m_qty = st.number_input("Qty", min_value=1, value=10, step=1, key="m_stock_qty")
+                with ms3:
+                    m_avg = st.number_input("Avg Price ₹", min_value=1.0, value=1000.0, step=1.0, key="m_stock_avg")
+                if st.form_submit_button("➕ Add Stock", use_container_width=True) and m_sym.strip():
+                    cur_list = list(st.session_state["kite_holdings"])
+                    cur_list.append({
+                        "symbol": m_sym.strip().upper(),
+                        "exchange": "NSE",
+                        "qty": int(m_qty),
+                        "avg_price": float(m_avg),
+                        "ltp": 0.0,
+                        "pnl": 0.0,
+                        "day_chg_pct": 0.0,
+                    })
+                    st.session_state["kite_holdings"] = cur_list
+                    stock_analyzer.save_holdings(cur_list)
+                    st.rerun()
+with hs_c3:
+    if st.session_state["kite_holdings"] and st.button("🗑️ Clear Stocks", key="btn_clear_stocks", use_container_width=True):
+        st.session_state["kite_holdings"] = []
+        stock_analyzer.save_holdings([])
+        st.session_state["kite_holdings_msg"] = ""
+        st.rerun()
+
+holdings_list = st.session_state["kite_holdings"]
+if holdings_list:
+    with st.spinner("Analyzing stock portfolio technicals (RSI, 20-EMA, 50-SMA, RVOL)..."):
+        port_analysis = stock_analyzer.analyze_portfolio(holdings_list)
+
+    p_stocks = port_analysis["stocks"]
+    p_inv = port_analysis["total_invested"]
+    p_cur = port_analysis["total_current"]
+    p_pnl = port_analysis["total_pnl"]
+    p_pct = port_analysis["total_pnl_pct"]
+    p_counts = port_analysis["counts"]
+    p_color = "#00e676" if p_pnl >= 0 else "#ff5252"
+    p_sign = "+" if p_pnl >= 0 else ""
+
+    sp1, sp2, sp3, sp4 = st.columns(4)
+    with sp1:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #64b5f6;padding:12px 14px;'>"
+            f"<div class='metric-label'>Invested Value</div>"
+            f"<div class='metric-val' style='font-size:1.35rem;'>₹{p_inv:,.0f}</div>"
+            f"<div style='font-size:0.74rem;color:#848e9c;'>{len(p_stocks)} Stock(s)</div></div>",
+            unsafe_allow_html=True,
+        )
+    with sp2:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #64b5f6;padding:12px 14px;'>"
+            f"<div class='metric-label'>Current Value</div>"
+            f"<div class='metric-val' style='font-size:1.35rem;'>₹{p_cur:,.0f}</div>"
+            f"<div style='font-size:0.74rem;color:#848e9c;'>Live Market Value</div></div>",
+            unsafe_allow_html=True,
+        )
+    with sp3:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid {p_color};padding:12px 14px;'>"
+            f"<div class='metric-label'>Portfolio P&L</div>"
+            f"<div class='metric-val' style='font-size:1.35rem;color:{p_color};'>{p_sign}₹{p_pnl:,.0f}</div>"
+            f"<div style='font-size:0.74rem;color:{p_color};'>{p_sign}{p_pct:.2f}% Overall</div></div>",
+            unsafe_allow_html=True,
+        )
+    with sp4:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #00e676;padding:12px 14px;'>"
+            f"<div class='metric-label'>AI / Technical Signals</div>"
+            f"<div class='metric-val' style='font-size:1.05rem;'>"
+            f"<span style='color:#00e676;'>{p_counts['BUY']} Buy</span> • "
+            f"<span style='color:#64b5f6;'>{p_counts['HOLD']} Hold</span> • "
+            f"<span style='color:#ff5252;'>{p_counts['SELL']} Sell</span></div>"
+            f"<div style='font-size:0.74rem;color:#848e9c;'>RSI + 20-EMA + 50-SMA</div></div>",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+
+    filter_bucket = st.radio(
+        "Filter Recommendations",
+        ["All", "BUY", "HOLD", "SELL"],
+        horizontal=True,
+        key="stock_bucket_filter",
+    )
+    shown_stocks = [s for s in p_stocks if filter_bucket == "All" or s["bucket"] == filter_bucket]
+
+    for st_item in shown_stocks:
+        s_pnl_col = "#00e676" if st_item["pnl"] >= 0 else "#ff5252"
+        s_sign = "+" if st_item["pnl"] >= 0 else ""
+        st.markdown(
+            f"""
+            <div class="strike-card" style="padding: 12px 16px; margin-bottom: 8px; border-left: 4px solid {st_item['color']};">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                    <div>
+                        <span style="font-size: 1.0rem; font-weight: 800; color: #eaecef;">{st_item['symbol']}</span>
+                        <span style="font-size: 0.78rem; color: #848e9c; margin-left: 8px;">Qty: {st_item['qty']} • Avg: ₹{st_item['avg_price']:,.2f} → LTP: ₹{st_item['ltp']:,.2f}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 0.88rem; font-weight: 700; color: {s_pnl_col};">{s_sign}₹{st_item['pnl']:,.0f} ({s_sign}{st_item['pnl_pct']:.1f}%)</span>
+                        <span style="font-size: 0.76rem; font-weight: 800; color: {st_item['color']}; background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 4px;">{st_item['action']}</span>
+                    </div>
+                </div>
+                <div style="font-size: 0.78rem; color: #848e9c; margin-bottom: 4px;">
+                    <b>RSI(14):</b> {st_item['rsi']} | <b>20-EMA:</b> ₹{st_item['ema20']:,.1f} | <b>50-SMA:</b> ₹{st_item['sma50']:,.1f} | <b>RVOL:</b> {st_item['rvol']}x | <b>Score:</b> {st_item['score']}/100
+                </div>
+                <div style="font-size: 0.83rem; color: #cfd8dc; line-height: 1.4;">
+                    {st_item['reason']}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+else:
+    st.info(
+        "No equity stocks synced yet. Click **🔄 Sync Kite Stocks Now** (after signing in with Zerodha above), "
+        "upload your Kite Holdings CSV, or add a stock manually to see Buy / Hold / Sell analysis."
+    )
 
 # Footer info
 st.caption(
