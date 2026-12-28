@@ -130,10 +130,10 @@ class StockPortfolioAnalyzer:
 
             invested = avg_p * qty
             current = ltp * qty
-            pnl = current - invested
-            pnl_pct = ((ltp - avg_p) / avg_p * 100.0) if avg_p > 0 else 0.0
+            pnl = float(h["pnl"]) if (h.get("source") == "kite" and "pnl" in h) else (current - invested)
+            pnl_pct = ((pnl / invested) * 100.0) if invested > 0 else 0.0
             total_invested += invested
-            total_current += current
+            total_current += (invested + pnl) if h.get("source") == "kite" else current
 
             # Rule-based scoring (0-100) for Buy / Hold / Sell
             score = 50

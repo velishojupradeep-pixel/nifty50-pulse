@@ -294,12 +294,25 @@ def fetch_kite_holdings(
             sym = str(h.get("tradingsymbol", "")).strip().upper()
             if not sym:
                 continue
-            qty = int(h.get("quantity", 0) or 0) + int(h.get("t1_quantity", 0) or 0)
-            if qty <= 0:
-                continue
+            base_qty = int(h.get("quantity", 0) or 0) + int(h.get("t1_quantity", 0) or 0)
+            collat_qty = int(h.get("collateral_quantity", 0) or 0)
             avg_p = float(h.get("average_price", 0.0) or 0.0)
             ltp = float(h.get("last_price", 0.0) or 0.0)
-            pnl = float(h.get("pnl", (ltp - avg_p) * qty) or 0.0)
+            kite_pnl = h.get("pnl")
+
+            # Include pledged/collateral shares (common for option sellers) without double-counting
+            if base_qty <= 0 and collat_qty > 0:
+                qty = collat_qty
+            elif collat_qty > 0 and kite_pnl is not None and abs(ltp - avg_p) > 0.05:
+                err_base = abs(float(kite_pnl) - (ltp - avg_p) * base_qty)
+                err_plus = abs(float(kite_pnl) - (ltp - avg_p) * (base_qty + collat_qty))
+                qty = (base_qty + collat_qty) if err_plus < err_base else base_qty
+            else:
+                qty = base_qty
+
+            if qty <= 0:
+                continue
+            pnl = float(kite_pnl) if kite_pnl is not None else (ltp - avg_p) * qty
             stocks.append({
                 "symbol": sym,
                 "exchange": str(h.get("exchange", "NSE")).upper(),
@@ -308,6 +321,7 @@ def fetch_kite_holdings(
                 "ltp": round(ltp, 2),
                 "pnl": round(pnl, 2),
                 "day_chg_pct": round(float(h.get("day_change_percentage", 0.0) or 0.0), 2),
+                "source": "kite",
             })
 
         if not stocks:

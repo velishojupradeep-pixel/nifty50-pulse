@@ -2600,18 +2600,25 @@ stock_analyzer = StockPortfolioAnalyzer()
 if "kite_holdings" not in st.session_state:
     st.session_state["kite_holdings"] = stock_analyzer.load_holdings()
 
-# Auto-sync Kite stock holdings once when Kite is connected and holdings haven't been synced this session
+# Auto-sync Kite stock holdings on connect and every 30s when Auto-Sync is enabled
 if (
     _kite_k
     and _kite_t
-    and not st.session_state.get("kite_holdings_synced_once", False)
+    and (
+        not st.session_state.get("kite_holdings_synced_once", False)
+        or (
+            st.session_state.get("kite_auto_sync", True)
+            and (time.time() - st.session_state.get("kite_holdings_last_sync_ts", 0.0) >= 30.0)
+        )
+    )
 ):
     ok_hk, msg_hk, hk_stocks = fetch_kite_holdings(_kite_k, _kite_t)
     st.session_state["kite_holdings_synced_once"] = True
-    if ok_hk and hk_stocks:
+    st.session_state["kite_holdings_last_sync_ts"] = time.time()
+    if ok_hk:
         st.session_state["kite_holdings"] = hk_stocks
         stock_analyzer.save_holdings(hk_stocks)
-        st.session_state["kite_holdings_msg"] = f"🟢 {msg_hk}"
+        st.session_state["kite_holdings_msg"] = f"🟢 {msg_hk} (Live Sync {time.strftime('%H:%M:%S')})"
 
 st.subheader("📈 My Kite Stock Portfolio & Buy / Hold / Sell Analyzer")
 st.caption(
