@@ -28,6 +28,7 @@ from core.zerodha import (
     parse_kite_holdings_csv,
 )
 from core.portfolio_stocks import StockPortfolioAnalyzer
+from core.weekly_system import WeeklyNiftySystem
 from core.gemini_advisor import (
     AI_PROVIDERS,
     get_provider_api_key,
@@ -871,15 +872,140 @@ with st.expander("📊 View Live NSE Option Chain Table (Direct from nseindia.co
 
 st.markdown("---")
 
-# --- SECTION: MY ACTIVE POSITIONS & RISK/PROFIT STRATEGY ADVISOR ---
+# --- SECTION: 1% WEEKLY NIFTY INDEX OPTION SYSTEM ---
+weekly_sys = WeeklyNiftySystem()
+st.subheader("🎯 1% Weekly NIFTY Index Option System (Consistent Defined-Risk Engine)")
+st.caption(
+    "Systematic NIFTY-only weekly Iron Condor builder: enforces VIX & trend regime gating, 30% cash reserve for margin spikes, "
+    "defined-risk wings, 65% profit-booking target, and mechanical adjustment triggers."
+)
+
+wc1, wc2, wc3, wc4, wc5 = st.columns([1.2, 0.9, 0.9, 0.9, 0.9])
+with wc1:
+    sys_cap = st.number_input("Total Capital (₹)", min_value=100000, max_value=50000000, value=500000, step=50000, key="ws_cap")
+with wc2:
+    sys_target = st.number_input("Weekly Target %", min_value=0.3, max_value=5.0, value=1.0, step=0.1, key="ws_tgt")
+with wc3:
+    sys_sl = st.number_input("Hard Max Loss %", min_value=-5.0, max_value=-0.5, value=-1.5, step=0.25, key="ws_sl")
+with wc4:
+    sys_res = st.number_input("Cash Reserve %", min_value=10, max_value=60, value=30, step=5, key="ws_res")
+with wc5:
+    sys_wing = st.selectbox("Wing Width (pts)", [200, 250, 300], index=0, key="ws_wing")
+
+w_plan = weekly_sys.build_weekly_plan(
+    capital=float(sys_cap),
+    target_pct=float(sys_target),
+    max_loss_pct=float(sys_sl),
+    reserve_pct=float(sys_res),
+    wing_width=int(sys_wing),
+    spot=ltp,
+    curr_chain=curr_chain,
+    advisor=advisor,
+    tech_data=tech_data,
+    macro_data=macro_data,
+)
+
+# Regime Banner + KPI Strip
+st.markdown(
+    f"""
+    <div class="strike-card" style="border-left: 4px solid {w_plan['regime_color']}; padding: 12px 16px; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
+            <span style="font-size: 0.96rem; font-weight: 800; color: {w_plan['regime_color']};">🚦 Regime Gate: {w_plan['regime_level']} • {w_plan['structure_mode']}</span>
+            <span style="font-size: 0.8rem; color: #cfd8dc;">Expiry: <b>{w_plan['expiry']}</b> ({w_plan['dte']} DTE) • Recommended Size: <b>{w_plan['recommended_lots']} Lot(s) ({w_plan['total_qty']} Qty)</b></span>
+        </div>
+        <div style="font-size: 0.82rem; color: #848e9c;">{' '.join(w_plan['regime_notes'])}</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+wk1, wk2, wk3, wk4 = st.columns(4)
+with wk1:
+    st.markdown(
+        f"<div class='metric-container' style='border-top:3px solid #00e676;padding:12px 14px;'>"
+        f"<div class='metric-label'>Net Credit & Max Profit</div>"
+        f"<div class='metric-val' style='font-size:1.35rem;color:#00e676;'>{w_plan['net_credit_pts']:.2f} pts (₹{w_plan['max_profit_rs']:,.0f})</div>"
+        f"<div style='font-size:0.74rem;color:#848e9c;'>Max ROI on Capital: {w_plan['est_max_roi_on_capital']:.2f}%</div></div>",
+        unsafe_allow_html=True,
+    )
+with wk2:
+    st.markdown(
+        f"<div class='metric-container' style='border-top:3px solid #64b5f6;padding:12px 14px;'>"
+        f"<div class='metric-label'>65% Profit-Book Target</div>"
+        f"<div class='metric-val' style='font-size:1.35rem;color:#64b5f6;'>₹{w_plan['profit_book_target_rs']:,.0f} ({w_plan['est_roi_on_capital']:.2f}%)</div>"
+        f"<div style='font-size:0.74rem;color:#848e9c;'>Goal ({sys_target:.1f}%): ₹{w_plan['target_weekly_rs']:,.0f}</div></div>",
+        unsafe_allow_html=True,
+    )
+with wk3:
+    st.markdown(
+        f"<div class='metric-container' style='border-top:3px solid #ff5252;padding:12px 14px;'>"
+        f"<div class='metric-label'>Hard Weekly SL / Wing Cap</div>"
+        f"<div class='metric-val' style='font-size:1.35rem;color:#ff5252;'>₹{w_plan['hard_sl_rs']:,.0f}</div>"
+        f"<div style='font-size:0.74rem;color:#848e9c;'>Wing Capped Max Risk: -₹{w_plan['capped_max_loss_rs']:,.0f}</div></div>",
+        unsafe_allow_html=True,
+    )
+with wk4:
+    st.markdown(
+        f"<div class='metric-container' style='border-top:3px solid #ffb300;padding:12px 14px;'>"
+        f"<div class='metric-label'>Safe Zone & Margin</div>"
+        f"<div class='metric-val' style='font-size:1.1rem;color:#eaecef;'>{w_plan['lower_be']:,.0f} ↔ {w_plan['upper_be']:,.0f}</div>"
+        f"<div style='font-size:0.74rem;color:#848e9c;'>Deployed: ₹{w_plan['deployed_margin']:,.0f} • Reserve: ₹{w_plan['reserve_cash']:,.0f}</div></div>",
+        unsafe_allow_html=True,
+    )
+
+st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
+# 4-Leg Blueprint + 1-Click Load Button
+leg_cols = st.columns(4)
+for idx, wleg in enumerate(w_plan["legs"]):
+    s_col = "#ff5252" if wleg["side"] == "SELL" else "#64b5f6"
+    with leg_cols[idx]:
+        st.markdown(
+            f"<div class='strike-card' style='padding:10px 12px;border-left:3px solid {s_col};'>"
+            f"<div style='font-size:0.74rem;font-weight:800;color:{s_col};'>{wleg['side']} {wleg['lots']} LOT(S)</div>"
+            f"<div style='font-size:1.05rem;font-weight:800;color:#eaecef;'>{wleg['strike']} {wleg['type']}</div>"
+            f"<div style='font-size:0.8rem;color:#cfd8dc;'>Live LTP: <b>₹{wleg['entry_price']:.2f}</b></div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
+st.caption(
+    f"⚙️ **Mechanical Adjustment Rules:** Exit/roll Call if {w_plan['legs'][0]['strike']} CE hits ₹{w_plan['ce_sl_trigger']} (1.75x) or Spot crosses {w_plan['legs'][0]['strike']}; "
+    f"exit/roll Put if {w_plan['legs'][2]['strike']} PE hits ₹{w_plan['pe_sl_trigger']} (1.75x) or Spot crosses {w_plan['legs'][2]['strike']}. "
+    "Always roll the untested side closer before adding risk."
+)
+
 auth_sess = st.session_state.get("auth_session")
 auth_uid = auth_sess.get("user_id") if auth_sess else None
 auth_tok = auth_sess.get("access_token") if auth_sess else None
-
 if "active_positions" not in st.session_state:
     st.session_state["active_positions"] = pos_manager.load_positions(
         user_id=auth_uid, access_token=auth_tok
     )
+
+if st.button("🚀 Load This 4-Leg Iron Condor into My Active Positions", key="btn_load_weekly_ic", use_container_width=True):
+    st.session_state["active_positions"] = pos_manager.clear_positions(
+        user_id=auth_uid, access_token=auth_tok
+    )
+    for wl in w_plan["legs"]:
+        st.session_state["active_positions"] = pos_manager.add_position(
+            st.session_state["active_positions"],
+            side=wl["side"],
+            opt_type=wl["type"],
+            strike=wl["strike"],
+            expiry=wl["expiry"],
+            lots=wl["lots"],
+            entry_price=wl["entry_price"],
+            exit_price=0.0,
+            user_id=auth_uid,
+            access_token=auth_tok,
+        )
+    st.success("Loaded 4-Leg NIFTY Iron Condor into My Active Positions below!")
+    st.rerun()
+
+st.markdown("---")
+
+# --- SECTION: MY ACTIVE POSITIONS & RISK/PROFIT STRATEGY ADVISOR ---
 
 st.subheader("💼 My Active Positions & Risk / Profit Adjustment Advisor")
 sync_label = (
