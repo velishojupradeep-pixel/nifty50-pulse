@@ -2781,6 +2781,60 @@ else:
         "upload your Kite Holdings CSV, or add a stock manually to see Buy / Hold / Sell analysis."
     )
 
+# --- SUBSECTION: FUNDAMENTAL & MACRO STOCK ADDITION SUGGESTIONS ---
+st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+st.markdown("**🌟 Top Fundamental & Macro-Aligned Stocks to Add to Your Portfolio**")
+st.caption(
+    "Screened using ROE, P/E, revenue growth, analyst consensus upside, RSI(14), and live Google Finance macro/news tailwinds "
+    "(excluding stocks you already hold)."
+)
+
+held_syms = [h["symbol"] for h in holdings_list]
+top_picks = stock_analyzer.recommend_portfolio_additions(
+    existing_symbols=held_syms, macro_data=macro_data, top_n=4
+)
+if top_picks:
+    pk_cols = st.columns(2)
+    for idx, pick in enumerate(top_picks):
+        with pk_cols[idx % 2]:
+            up_col = "#00e676" if pick["upside_pct"] >= 10 else "#64b5f6"
+            st.markdown(
+                f"""
+                <div class="strike-card" style="padding: 12px 16px; margin-bottom: 10px; border-left: 4px solid {up_col};">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <div>
+                            <span style="font-size: 1.0rem; font-weight: 800; color: #eaecef;">{pick['symbol']}</span>
+                            <span style="font-size: 0.76rem; color: #848e9c; margin-left: 6px;">{pick['sector']}</span>
+                        </div>
+                        <span style="font-size: 0.75rem; font-weight: 800; color: {up_col}; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">
+                            {pick['analyst_rating']} • Score {pick['score']}/100
+                        </span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: #cfd8dc; margin-bottom: 4px;">
+                        <b>LTP:</b> ₹{pick['ltp']:,.2f} | <b>Analyst Upside:</b> <span style="color:{up_col}; font-weight:700;">{pick['upside_pct']:+.1f}%</span> | <b>ROE:</b> {pick['roe_pct']}% | <b>P/E:</b> {pick['pe']} | <b>RSI:</b> {pick['rsi']}
+                    </div>
+                    <div style="font-size: 0.8rem; color: #848e9c; line-height: 1.4;">
+                        <b>Catalyst:</b> {pick['macro_note']}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button(f"➕ Add {pick['symbol']} (10 Qty) to Portfolio", key=f"add_pick_{pick['symbol']}", use_container_width=True):
+                cur_list = list(st.session_state["kite_holdings"])
+                cur_list.append({
+                    "symbol": pick["symbol"],
+                    "exchange": "NSE",
+                    "qty": 10,
+                    "avg_price": pick["ltp"] if pick["ltp"] > 0 else 1000.0,
+                    "ltp": pick["ltp"] if pick["ltp"] > 0 else 1000.0,
+                    "pnl": 0.0,
+                    "day_chg_pct": 0.0,
+                })
+                st.session_state["kite_holdings"] = cur_list
+                stock_analyzer.save_holdings(cur_list)
+                st.rerun()
+
 # Footer info
 st.caption(
     "⚡ Built for active NIFTY 50 Option Traders. Real-time point weights, volume surges & heavyweight alignment. "
