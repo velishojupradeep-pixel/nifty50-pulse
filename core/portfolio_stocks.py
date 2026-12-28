@@ -17,6 +17,9 @@ HOLDINGS_CACHE_FILE = os.path.expanduser(
 FUNDAMENTAL_CACHE_FILE = os.path.expanduser(
     "~/.gemini/antigravity/scratch/nifty50-pulse/.fundamental_picks_cache.json"
 )
+STOCK_INFO_CACHE_FILE = os.path.expanduser(
+    "~/.gemini/antigravity/scratch/nifty50-pulse/.stock_info_cache.json"
+)
 
 FUNDAMENTAL_CANDIDATES = [
     {"symbol": "HDFCBANK", "sector": "Banking & Financials", "theme": "Credit Growth & Margin Recovery"},
@@ -68,8 +71,45 @@ class StockPortfolioAnalyzer:
         rs = float(gain.iloc[-1]) / last_loss
         return round(100.0 - (100.0 / (1.0 + rs)), 1)
 
+    def _get_cached_fundamentals(self, ysym: str, ltp: float) -> Dict[str, Any]:
+        """Fetches & caches 15-min fundamental snapshot (ROE, P/E, Rev Growth, Analyst Upside)."""
+        now = time.time()
+        cache_all: Dict[str, Any] = {}
+        if os.path.exists(STOCK_INFO_CACHE_FILE):
+            try:
+                with open(STOCK_INFO_CACHE_FILE, "r") as f:
+                    cache_all = json.load(f)
+            except Exception:
+                cache_all = {}
+
+        entry = cache_all.get(ysym)
+        if isinstance(entry, dict) and (now - entry.get("ts", 0) < 900):
+            return entry
+
+        res = {"roe_pct": 14.0, "pe": 24.0, "rev_g": 10.0, "upside_pct": 10.0, "ts": now}
+        try:
+            info = yf.Ticker(ysym).info or {}
+            if info.get("returnOnEquity") is not None:
+                res["roe_pct"] = round(float(info["returnOnEquity"]) * 100.0, 1)
+            if info.get("trailingPE") is not None:
+                res["pe"] = round(float(info["trailingPE"]), 1)
+            if info.get("revenueGrowth") is not None:
+                res["rev_g"] = round(float(info["revenueGrowth"]) * 100.0, 1)
+            if info.get("targetMeanPrice") and ltp > 0:
+                res["upside_pct"] = round(((float(info["targetMeanPrice"]) - ltp) / ltp) * 100.0, 1)
+        except Exception:
+            pass
+
+        cache_all[ysym] = res
+        try:
+            with open(STOCK_INFO_CACHE_FILE, "w") as f:
+                json.dump(cache_all, f)
+        except Exception:
+            pass
+        return res
+
     def analyze_portfolio(self, holdings: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Fetches 6-month daily history for all held stocks and scores Buy/Hold/Sell."""
+        """Fetches 1-year daily history + fundamentals for all held stocks and scores 3-Year Buy/Hold/Sell."""
         if not holdings:
             return {
                 "stocks": [],
@@ -90,7 +130,7 @@ class StockPortfolioAnalyzer:
         try:
             hist_data = yf.download(
                 " ".join(yf_symbols),
-                period="6mo",
+                period="1y",
                 interval="1d",
                 progress=False,
                 timeout=12,
@@ -124,8 +164,9 @@ class StockPortfolioAnalyzer:
             rsi = 50.0
             ema20 = ltp
             sma50 = ltp
+            sma200 = ltp
             rvol = 1.0
-            high_6m = ltp
+            high_1y = ltp
 
             if df_s is not None and not df_s.empty and "Close" in df_s.columns:
                 closes = df_s["Close"].dropna()
@@ -138,7 +179,11 @@ class StockPortfolioAnalyzer:
                         float(closes.rolling(window=min(50, len(closes))).mean().iloc[-1]),
                         2,
                     )
-                    high_6m = round(float(closes.max()), 2)
+                    sma200 = round(
+                        float(closes.rolling(window=min(200, len(closes))).mean().iloc[-1]),
+                        2,
+                    )
+                    high_1y = round(float(closes.max()), 2)
                 if "Volume" in df_s.columns:
                     vols = df_s["Volume"].dropna()
                     if len(vols) >= 5:
@@ -153,57 +198,57 @@ class StockPortfolioAnalyzer:
             total_invested += invested
             total_current += (invested + pnl) if h.get("source") == "kite" else current
 
-            # Rule-based scoring (0-100) for Buy / Hold / Sell
-            score = 50
-            if ltp > ema20:
-                score += 15
-            else:
-                score -= 12
-            if ltp > sma50:
-                score += 15
-            else:
-                score -= 15
-            if 40 <= rsi <= 65:
-                score += 10
-            elif rsi < 35:
-                score += 5  # Oversold bounce / accumulate zone if trend intact
-            elif rsi > 72:
-                score -= 15  # Overbought profit-booking zone
-            if rvol >= 1.3 and ltp > ema20:
-                score += 10
+            fund = self._get_cached_fundamentals(ysym, ltp)
+            roe_pct = fund["roe_pct"]
+            pe = fund["pe"]
+            rev_g = fund["rev_g"]
+            upside_pct = fund["upside_pct"]
 
-            # Decision mapping
-            if ltp > ema20 and ltp > sma50 and 38 <= rsi <= 63:
-                action = "BUY / ACCUMULATE"
+            # 3-Year Long-Term Investment Scoring (Fundamentals + 200-SMA Structural Trend)
+            score = 50
+            if roe_pct >= 15.0:
+                score += 18
+            elif roe_pct < 8.0:
+                score -= 18
+            if rev_g >= 10.0:
+                score += 10
+            elif rev_g < 0:
+                score -= 12
+            if 0 < pe <= 35.0:
+                score += 10
+            elif pe > 70.0:
+                score -= 12
+            if ltp >= sma200:
+                score += 12
+            else:
+                score -= 10
+            if upside_pct >= 12.0:
+                score += 8
+
+            # 3-Year Horizon Decision Mapping
+            if (roe_pct >= 14.0 or rev_g >= 10.0) and (0 < pe <= 50.0) and rsi <= 62.0 and (ltp >= sma200 or upside_pct >= 15.0):
+                action = "BUY / ACCUMULATE (3-Yr)"
                 bucket = "BUY"
                 color = "#00e676"
                 reason = (
-                    f"Strong uptrend above 20-EMA (₹{ema20:,.1f}) & 50-SMA (₹{sma50:,.1f}) with healthy RSI ({rsi}). "
-                    f"Good candidate to add on dips; trail SL below ₹{ema20:,.0f}."
+                    f"3-Yr Compounder: Strong ROE ({roe_pct}%), Rev Growth ({rev_g:+.1f}%), P/E {pe}, Analyst Upside {upside_pct:+.1f}%. "
+                    f"RSI ({rsi}) offers a healthy accumulation zone above/near 200-SMA (₹{sma200:,.0f})."
                 )
-            elif rsi >= 72 or (pnl_pct >= 25 and ltp < ema20):
-                action = "SELL / BOOK PROFIT"
+            elif (roe_pct < 8.0 and ltp < sma200) or (rev_g < -5.0 and ltp < sma200) or (pe > 85.0 and rev_g < 8.0):
+                action = "SELL / REALLOCATE (3-Yr)"
                 bucket = "SELL"
                 color = "#ff5252"
                 reason = (
-                    f"Overbought RSI ({rsi}) / momentum exhaustion ({pnl_pct:+.1f}% return). "
-                    f"Book partial or full profits; strict trailing SL at ₹{ema20:,.0f}."
-                )
-            elif ltp < ema20 and ltp < sma50 and rsi < 45:
-                action = "SELL / EXIT WEAKNESS"
-                bucket = "SELL"
-                color = "#ff5252"
-                reason = (
-                    f"Bearish structure below 20-EMA (₹{ema20:,.1f}) & 50-SMA (₹{sma50:,.1f}) with weak RSI ({rsi}). "
-                    "Avoid averaging down; exit on weak bounces or wait for 20-EMA reclaim."
+                    f"3-Yr Thesis Weakness: Low ROE ({roe_pct}%) / slowing growth ({rev_g:+.1f}%) or stretched P/E ({pe}) "
+                    f"below 200-SMA (₹{sma200:,.0f}). Consider rotating capital into higher-ROE compounders."
                 )
             else:
-                action = "HOLD"
+                action = "HOLD (3-Yr Compounder)"
                 bucket = "HOLD"
                 color = "#64b5f6"
                 reason = (
-                    f"Consolidating near 20-EMA (₹{ema20:,.1f}) / 50-SMA (₹{sma50:,.1f}) with RSI {rsi}. "
-                    f"Maintain position with stop-loss below ₹{min(ema20, sma50) * 0.97:,.0f}."
+                    f"Solid 3-Yr Trajectory: ROE {roe_pct}%, P/E {pe}, 200-SMA ₹{sma200:,.0f}, Analyst Upside {upside_pct:+.1f}%. "
+                    "Hold through short-term swings; add more only on dips toward 50/200-SMA."
                 )
 
             counts[bucket] += 1
@@ -220,8 +265,13 @@ class StockPortfolioAnalyzer:
                 "rsi": rsi,
                 "ema20": ema20,
                 "sma50": sma50,
+                "sma200": sma200,
+                "roe_pct": roe_pct,
+                "pe": pe,
+                "rev_g": rev_g,
+                "upside_pct": upside_pct,
                 "rvol": rvol,
-                "high_6m": high_6m,
+                "high_6m": high_1y,
                 "score": max(0, min(100, score)),
                 "action": action,
                 "bucket": bucket,

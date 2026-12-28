@@ -2620,10 +2620,10 @@ if (
         stock_analyzer.save_holdings(hk_stocks)
         st.session_state["kite_holdings_msg"] = f"🟢 {msg_hk} (Live Sync {time.strftime('%H:%M:%S')})"
 
-st.subheader("📈 My Kite Stock Portfolio & Buy / Hold / Sell Analyzer")
+st.subheader("📈 My Kite Stock Portfolio & 3-Year Buy / Hold / Sell Analyzer")
 st.caption(
-    "Sync your Zerodha Kite equity holdings (via your connected Kite session or Holdings CSV) "
-    "to get live technical & momentum analysis (RSI, 20-EMA, 50-SMA, RVOL) with Buy / Hold / Sell recommendations."
+    "Evaluated for a **3-Year Investment Horizon**: combines live Kite holdings & P&L with ROE %, P/E, Revenue Growth, "
+    "Analyst Target Upside, and 200-SMA structural trend (avoiding short-term panic sells on quality compounders)."
 )
 
 if st.session_state.get("kite_holdings_msg"):
@@ -2735,7 +2735,7 @@ if holdings_list:
             f"<span style='color:#00e676;'>{p_counts['BUY']} Buy</span> • "
             f"<span style='color:#64b5f6;'>{p_counts['HOLD']} Hold</span> • "
             f"<span style='color:#ff5252;'>{p_counts['SELL']} Sell</span></div>"
-            f"<div style='font-size:0.74rem;color:#848e9c;'>RSI + 20-EMA + 50-SMA</div></div>",
+            f"<div style='font-size:0.74rem;color:#848e9c;'>3-Yr Horizon: ROE + 200-SMA + Growth</div></div>",
             unsafe_allow_html=True,
         )
 
@@ -2766,7 +2766,7 @@ if holdings_list:
                     </div>
                 </div>
                 <div style="font-size: 0.78rem; color: #848e9c; margin-bottom: 4px;">
-                    <b>RSI(14):</b> {st_item['rsi']} | <b>20-EMA:</b> ₹{st_item['ema20']:,.1f} | <b>50-SMA:</b> ₹{st_item['sma50']:,.1f} | <b>RVOL:</b> {st_item['rvol']}x | <b>Score:</b> {st_item['score']}/100
+                    <b>ROE:</b> {st_item.get('roe_pct', 0)}% | <b>P/E:</b> {st_item.get('pe', 0)} | <b>Rev Growth:</b> {st_item.get('rev_g', 0):+.1f}% | <b>Analyst Upside:</b> {st_item.get('upside_pct', 0):+.1f}% | <b>200-SMA:</b> ₹{st_item.get('sma200', st_item['sma50']):,.1f} | <b>RSI:</b> {st_item['rsi']} | <b>Score:</b> {st_item['score']}/100
                 </div>
                 <div style="font-size: 0.83rem; color: #cfd8dc; line-height: 1.4;">
                     {st_item['reason']}
@@ -2783,10 +2783,10 @@ else:
 
 # --- SUBSECTION: FUNDAMENTAL & MACRO STOCK ADDITION SUGGESTIONS ---
 st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-st.markdown("**🌟 Top Fundamental & Macro-Aligned Stocks to Add to Your Portfolio**")
+st.markdown("**🌟 Top 3-Year Fundamental & Macro-Aligned Stocks to Add to Your Portfolio**")
 st.caption(
-    "Screened using ROE, P/E, revenue growth, analyst consensus upside, RSI(14), and live Google Finance macro/news tailwinds "
-    "(excluding stocks you already hold)."
+    "Long-term 3-year compounders screened using ROE, P/E, revenue growth, analyst target upside, RSI(14), "
+    "and live Google Finance macro/news tailwinds (excluding stocks you already hold)."
 )
 
 held_syms = [h["symbol"] for h in holdings_list]
