@@ -353,7 +353,7 @@ class PositionManager:
             if is_closed:
                 signed_delta = 0.0
                 status = "CLOSED"
-                status_color = "#848e9c"
+                status_color = "#64748b"
             else:
                 unit_delta = estimate_option_delta(spot, strike, otype, iv, dte_curr)
                 signed_delta = (-unit_delta if side == "SELL" else unit_delta) * (
@@ -364,16 +364,16 @@ class PositionManager:
                 # Risk status badge
                 if side == "BUY":
                     status = "Hedge / Long"
-                    status_color = "#64b5f6"
+                    status_color = "#2563eb"
                 elif dist_pts < 0:
                     status = "ITM Danger"
                     status_color = "#ff5252"
                 elif dist_pts <= 120:
                     status = "Tested (Near Spot)"
-                    status_color = "#ffb300"
+                    status_color = "#d97706"
                 else:
                     status = "Safe OTM"
-                    status_color = "#00c853"
+                    status_color = "#16a34a"
 
             enriched = {
                 **leg,
@@ -447,7 +447,7 @@ class PositionManager:
             suggestions = [{
                 "category": "TODAY'S P&L SUMMARY",
                 "priority": "DONE",
-                "color": "#00e676" if realized_pnl >= 0 else "#ff5252",
+                "color": "#059669" if realized_pnl >= 0 else "#ff5252",
                 "title": f"All {closed_count} Leg(s) Closed Today — Net Realized P&L: {'+' if realized_pnl >= 0 else ''}₹{realized_pnl:,.0f}",
                 "action": "Zero open intraday or overnight risk remaining.",
                 "why": "Capital is free for your next high-probability setup.",
@@ -604,7 +604,7 @@ class PositionManager:
                 suggestions.append({
                     "category": "RISK MINIMIZATION",
                     "priority": "HIGH",
-                    "color": "#ffb300",
+                    "color": "#d97706",
                     "title": f"{leg['strike']} {leg['type']} Under Pressure ({leg['dist_pts']:.0f} pts from Spot)",
                     "action": (
                         f"Keep strict stop-loss at ₹{leg['entry_price'] * 1.5:.1f} (1.5x entry) or pre-emptively roll to "
@@ -658,7 +658,7 @@ class PositionManager:
             suggestions.append({
                 "category": "PROFIT MAXIMIZATION",
                 "priority": "OPPORTUNITY",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "title": "Add Opposite Put Leg for Zero-Extra-Margin Theta Boost",
                 "action": (
                     f"Since you only hold Short Calls and ADX ({adx_val:.1f}) shows no runaway trend, "
@@ -672,7 +672,7 @@ class PositionManager:
             suggestions.append({
                 "category": "PROFIT MAXIMIZATION",
                 "priority": "OPPORTUNITY",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "title": "Add Opposite Call Leg for Zero-Extra-Margin Theta Boost",
                 "action": (
                     f"Since you only hold Short Puts and ADX ({adx_val:.1f}) is controlled, "
@@ -698,7 +698,7 @@ class PositionManager:
                 suggestions.append({
                     "category": "PROFIT MAXIMIZATION",
                     "priority": "OPTIMIZE",
-                    "color": "#00e676",
+                    "color": "#059669",
                     "title": f"Harvest {captured_pct:.0f}% Decay on {leg['strike']} {leg['type']} (₹{leg['live_ltp']:.2f} left)",
                     "action": (
                         f"Book profits on {leg['strike']} {leg['type']} (+₹{leg['pnl']:,.0f}) or roll closer to "
@@ -717,7 +717,7 @@ class PositionManager:
                 suggestions.append({
                     "category": "RISK MINIMIZATION",
                     "priority": "MEDIUM",
-                    "color": "#ffb300",
+                    "color": "#d97706",
                     "title": f"Delta Conflict: Book is {bias} (Net Δ {net_delta:+.2f}) vs {st_trend} Technicals",
                     "action": (
                         f"Your net exposure ({bias}) opposes the live SuperTrend ({st_trend}). "
@@ -730,7 +730,7 @@ class PositionManager:
             suggestions.append({
                 "category": "PROFIT MAXIMIZATION",
                 "priority": "HOLD",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "title": "Position Well-Balanced — Hold & Collect Theta",
                 "action": (
                     "All short legs are safely OTM and hedged. Maintain trailing stop-loss at 1.5x entry premium "

@@ -120,12 +120,12 @@ class TechnicalAnalyzer:
             cpr_suggestion = "⚠️ Caution: High probability of an aggressive trending day. Avoid selling naked strangles; switch to directional credit spreads or wide iron condors."
         elif cpr_width_pct > 0.45 or cpr_width > 100:
             cpr_badge = "Wide CPR (Range-Bound / Mean Reverting)"
-            cpr_color = "#00c853"
+            cpr_color = "#16a34a"
             cpr_simple = "The Central Pivot Range is wide today."
             cpr_suggestion = "🎯 Prime Theta Selling Day! High probability of price getting trapped inside the range. Non-directional short strangles and straddles have a high win-rate."
         else:
             cpr_badge = "Average CPR (Normal Range)"
-            cpr_color = "#ffb300"
+            cpr_color = "#d97706"
             cpr_simple = "Standard pivot range."
             cpr_suggestion = "Deploy standard 1-SD delta OTM strangles. Monitor for breaks outside CPR Top or Bottom."
 
@@ -144,12 +144,12 @@ class TechnicalAnalyzer:
 
         if curr_price > h3 and curr_price < h4:
             cam_badge = "Testing Upper Reversal Zone (H3)"
-            cam_color = "#ffb300"
+            cam_color = "#d97706"
             cam_simple = "Nifty is near the H3 resistance ceiling."
             cam_suggestion = "Favorable for selling OTM Calls with stop above H4. Look for rejection at H3."
         elif curr_price < l3 and curr_price > l4:
             cam_badge = "Testing Lower Reversal Zone (L3)"
-            cam_color = "#ffb300"
+            cam_color = "#d97706"
             cam_simple = "Nifty is near the L3 support floor."
             cam_suggestion = "Favorable for selling OTM Puts with stop below L4. Look for buying bounce at L3."
         elif curr_price >= h4:
@@ -164,7 +164,7 @@ class TechnicalAnalyzer:
             cam_suggestion = "Aggressive downward slide! Immediately roll down/hedge Put legs or convert to Bear Call Spreads."
         else:
             cam_badge = "Inside H3-L3 Range (Theta Haven)"
-            cam_color = "#00c853"
+            cam_color = "#16a34a"
             cam_simple = "Nifty is comfortably inside the mean-reverting corridor."
             cam_suggestion = "Safe non-directional zone. Both Call & Put sellers enjoy maximum decay without pressure."
 
@@ -185,17 +185,17 @@ class TechnicalAnalyzer:
             rsi_suggestion = "Exhaustion risk ahead. Ideal for selling Far-OTM Call options or deploying Bear Call Spreads on intraday rallies."
         elif curr_rsi <= 30:
             rsi_badge = f"Oversold ({curr_rsi:.1f})"
-            rsi_color = "#00e676"
+            rsi_color = "#059669"
             rsi_simple = "Selling momentum is over-stretched."
             rsi_suggestion = "Capitulation bounce likely. Favorable for selling Far-OTM Put options or deploying Bull Put Spreads into panics."
         elif 45 <= curr_rsi <= 55:
             rsi_badge = f"Neutral / Equilibrium ({curr_rsi:.1f})"
-            rsi_color = "#64b5f6"
+            rsi_color = "#2563eb"
             rsi_simple = "Bulls and Bears are evenly matched."
             rsi_suggestion = "Perfect equilibrium for two-sided option selling (Strangles / Iron Condors). Steady theta bleed."
         else:
             rsi_badge = f"Moderate Momentum ({curr_rsi:.1f})"
-            rsi_color = "#cfd8dc"
+            rsi_color = "#334155"
             rsi_simple = "Normal trading zone."
             rsi_suggestion = "Maintain standard delta-neutral positions with regular trailing stops."
 
@@ -218,12 +218,12 @@ class TechnicalAnalyzer:
 
         if curr_adx < 20:
             adx_badge = f"Choppy / Sideways ({curr_adx:.1f})"
-            adx_color = "#00c853"
+            adx_color = "#16a34a"
             adx_simple = "No directional momentum in the market."
             adx_suggestion = "🏆 Option Seller's Paradise! Zero trend follow-through. Both ATM straddles and tight strangles collect full decay safely."
         elif curr_adx <= 25:
             adx_badge = f"Mild Trend ({curr_adx:.1f})"
-            adx_color = "#ffb300"
+            adx_color = "#d97706"
             adx_simple = "Gentle directional bias."
             adx_suggestion = "Moderate trend. Safe for wide OTM Strangles (> 1.2-SD buffer). Avoid aggressive tight straddles."
         else:
@@ -247,7 +247,7 @@ class TechnicalAnalyzer:
             bb_suggestion = "⚠️ Reduce lot sizing! Extreme low volatility leads to sudden violent breakouts. Ensure protective wings are in place."
         else:
             bb_badge = f"Normal Volatility Bands (Width: {bb_width_pct:.1f}%)"
-            bb_color = "#00c853"
+            bb_color = "#16a34a"
             bb_simple = "Bands are well-spaced."
             bb_suggestion = f"Statistical short strike fences: Sell CE above ₹{bb_upper:,.0f} and PE below ₹{bb_lower:,.0f} for ~95% statistical safety."
 
@@ -263,7 +263,7 @@ class TechnicalAnalyzer:
 
         if curr_price > ema20 > ema50:
             ma_badge = "Bullish Alignment (Above 20 & 50 EMA)"
-            ma_color = "#00e676"
+            ma_color = "#059669"
             ma_simple = "Short-term trend is upward."
             ma_suggestion = "Underlying bias is Bullish. Favor Bull Put Spreads or skew your strangle towards higher Put delta collection."
         elif curr_price < ema20 < ema50:
@@ -273,7 +273,7 @@ class TechnicalAnalyzer:
             ma_suggestion = "Underlying bias is Bearish. Favor Bear Call Spreads or roll down your Call strikes aggressively on dead-cat bounces."
         else:
             ma_badge = "Mixed / Consolidating"
-            ma_color = "#ffb300"
+            ma_color = "#d97706"
             ma_simple = "Price is crisscrossing key moving averages."
             ma_suggestion = "Range consolidation around mean. Ideal setup for Iron Condors."
 
@@ -385,7 +385,7 @@ class TechnicalAnalyzer:
                 "width_pts": round(cpr_width, 1),
                 "width_pct": round(cpr_width_pct, 2),
                 "badge": "Wide CPR (Range-Bound / Mean Reverting)",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "simple_term": "The Central Pivot Range is wide today.",
                 "suggestion": "🎯 Prime Theta Selling Day! High probability of price getting trapped inside the range. Non-directional short strangles and straddles have a high win-rate.",
                 "r1": round((2.0 * pivot) - p_low, 1),
@@ -400,21 +400,21 @@ class TechnicalAnalyzer:
                 "l4": round(l4, 1),
                 "range_pts": round(h3 - l3, 1),
                 "badge": "Inside H3-L3 Range (Theta Haven)",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "simple_term": "Nifty is comfortably inside the mean-reverting corridor.",
                 "suggestion": "Safe non-directional zone. Both Call & Put sellers enjoy maximum decay without pressure.",
             },
             "rsi": {
                 "value": 54.2,
                 "badge": "Neutral / Equilibrium (54.2)",
-                "color": "#64b5f6",
+                "color": "#2563eb",
                 "simple_term": "Bulls and Bears are evenly matched.",
                 "suggestion": "Perfect equilibrium for two-sided option selling (Strangles / Iron Condors). Steady theta bleed.",
             },
             "adx": {
                 "value": 18.4,
                 "badge": "Choppy / Sideways (18.4)",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "simple_term": "No directional momentum in the market.",
                 "suggestion": "🏆 Option Seller's Paradise! Zero trend follow-through. Both ATM straddles and tight strangles collect full decay safely.",
             },
@@ -424,7 +424,7 @@ class TechnicalAnalyzer:
                 "lower": round(spot * 0.982, 1),
                 "bandwidth_pct": 3.6,
                 "badge": "Normal Volatility Bands (Width: 3.6%)",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "simple_term": "Bands are well-spaced.",
                 "suggestion": f"Statistical short strike fences: Sell CE above ₹{spot * 1.018:,.0f} and PE below ₹{spot * 0.982:,.0f} for ~95% statistical safety.",
             },
@@ -439,7 +439,7 @@ class TechnicalAnalyzer:
                 "ema50": round(spot * 0.975, 1),
                 "sma200": round(spot * 0.940, 1),
                 "badge": "Bullish Alignment (Above 20 & 50 EMA)",
-                "color": "#00e676",
+                "color": "#059669",
                 "simple_term": "Short-term trend is upward.",
                 "suggestion": "Underlying bias is Bullish. Favor Bull Put Spreads or skew your strangle towards higher Put delta collection.",
             },

@@ -28,7 +28,7 @@ class InstitutionalAdvisor:
             return {
                 "grade": "EXCELLENT",
                 "badge": "🟢 Institutional Grade (High Depth)",
-                "color": "#00c853",
+                "color": "#16a34a",
                 "max_safe_lots_single_order": 50,
                 "slippage_risk": "Low (< 0.20 pts)",
                 "comment": "Safe for large batch execution and automated market-making.",
@@ -37,7 +37,7 @@ class InstitutionalAdvisor:
             return {
                 "grade": "MODERATE",
                 "badge": "🟡 Moderate Liquidity",
-                "color": "#ffb300",
+                "color": "#d97706",
                 "max_safe_lots_single_order": 25,
                 "slippage_risk": "Moderate (0.30 - 0.60 pts)",
                 "comment": "Execute with limit order slicing; avoid dumping large market orders.",

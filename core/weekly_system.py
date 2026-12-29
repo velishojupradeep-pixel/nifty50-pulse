@@ -51,7 +51,7 @@ class WeeklyNiftySystem:
         if vix < 11.5:
             size_mult = 0.5
             regime_level = "CAUTION (Low VIX)"
-            regime_color = "#ffb300"
+            regime_color = "#d97706"
             regime_notes.append(f"India VIX ({vix:.2f}) is low; premiums are thin — deploy 50% size.")
         elif vix > 19.5:
             size_mult = 0.7
@@ -60,7 +60,7 @@ class WeeklyNiftySystem:
             regime_notes.append(f"India VIX ({vix:.2f}) is elevated; widen strikes and keep extra margin buffer.")
         else:
             regime_level = "GO (Optimal VIX)"
-            regime_color = "#00e676"
+            regime_color = "#059669"
             regime_notes.append(f"India VIX ({vix:.2f}) is in the ideal 11.5–19.5 option-seller corridor.")
 
         # Structure Skew based on ADX + SuperTrend + Heavyweights

@@ -276,7 +276,7 @@ class MacroEventsProvider:
         if any(k in low for k in ("dow", "s&p", "nasdaq", "nvidia", "wall street", "ai ", "tech", "nikkei", "europe")):
             return ("US & Global Markets", "#ab47bc")
         if any(k in low for k in ("q1", "q2", "q3", "q4", "results", "earnings", "profit", "ipo", "msci", "fii", "dii", "rejig")):
-            return ("Earnings & Flows", "#00c853")
+            return ("Earnings & Flows", "#16a34a")
         return ("NIFTY & Equities", "#1976d2")
 
     def _build_google_finance_summary(
@@ -375,11 +375,11 @@ class MacroEventsProvider:
             rates_data["brent"]["impact"] = "Spike in Brent Crude expands India's import bill and fuels inflation. Pressure on Paints, OMCs, and Autos."
         elif brent_p < 75.0:
             rates_data["brent"]["status"] = "Sweet Spot for India"
-            rates_data["brent"]["color"] = "#00c853"
+            rates_data["brent"]["color"] = "#16a34a"
             rates_data["brent"]["impact"] = "Sub-$75 crude lowers CAD and inflation, creating strong macro tailwinds for Indian equities."
         else:
             rates_data["brent"]["status"] = "Moderate / Range-Bound"
-            rates_data["brent"]["color"] = "#ffb300"
+            rates_data["brent"]["color"] = "#d97706"
             rates_data["brent"]["impact"] = "Crude trading in a neutral corridor. Limited immediate shock to NIFTY."
 
         dxy_p = rates_data["dxy"]["price"]
@@ -389,16 +389,16 @@ class MacroEventsProvider:
             rates_data["dxy"]["impact"] = "Surging Dollar Index drains capital from Emerging Markets. FIIs typically turn heavy net sellers."
         elif dxy_p < 102.0:
             rates_data["dxy"]["status"] = "Bullish for EM Inflows"
-            rates_data["dxy"]["color"] = "#00c853"
+            rates_data["dxy"]["color"] = "#16a34a"
             rates_data["dxy"]["impact"] = "Weak Dollar spurs foreign liquidity inflows into Indian equities."
         else:
             rates_data["dxy"]["status"] = "Stable Dollar"
-            rates_data["dxy"]["color"] = "#64b5f6"
+            rates_data["dxy"]["color"] = "#2563eb"
             rates_data["dxy"]["impact"] = "Dollar Index is stable; FII flows driven more by domestic fundamentals."
 
         usdinr_p = rates_data["usdinr"]["price"]
         rates_data["usdinr"]["status"] = "Depreciation Watch" if usdinr_p > 84.5 else "Stable Rupee"
-        rates_data["usdinr"]["color"] = "#ffb300" if usdinr_p > 84.5 else "#00c853"
+        rates_data["usdinr"]["color"] = "#d97706" if usdinr_p > 84.5 else "#16a34a"
         rates_data["usdinr"]["impact"] = "Tracks currency resilience. Rapid depreciation forces RBI intervention and prompts FII equity pullbacks."
 
         us10y_p = rates_data["us10y"]["price"]
@@ -408,7 +408,7 @@ class MacroEventsProvider:
             rates_data["us10y"]["impact"] = "High US Treasury yields reduce risk appetite for global equities; caps NIFTY PE multiples."
         else:
             rates_data["us10y"]["status"] = "Moderate Yield"
-            rates_data["us10y"]["color"] = "#00c853"
+            rates_data["us10y"]["color"] = "#16a34a"
             rates_data["us10y"]["impact"] = "Benign US yields support equity valuation stability."
 
         vix_p = rates_data["vix"]["price"]
@@ -418,11 +418,11 @@ class MacroEventsProvider:
             rates_data["vix"]["impact"] = "Juicy option premiums, but high intraday swing risk. Mandates strict stop-loss rules."
         elif vix_p < 12.0:
             rates_data["vix"]["status"] = "Complacency / Thin Premiums"
-            rates_data["vix"]["color"] = "#ffb300"
+            rates_data["vix"]["color"] = "#d97706"
             rates_data["vix"]["impact"] = "Premiums are thin. Low edge for naked option selling; sudden spikes trigger sharp MTM drawdowns."
         else:
             rates_data["vix"]["status"] = "Optimal Seller Range (12-16)"
-            rates_data["vix"]["color"] = "#00c853"
+            rates_data["vix"]["color"] = "#16a34a"
             rates_data["vix"]["impact"] = "Ideal environment for theta collection. Premiums decay cleanly with modest intraday range."
 
         return rates_data
@@ -490,7 +490,7 @@ class MacroEventsProvider:
                     "publisher": "NSE India Analytics",
                     "link": "https://www.nseindia.com",
                     "tag": "Derivatives",
-                    "tag_color": "#00c853",
+                    "tag_color": "#16a34a",
                 },
             ]
 
@@ -560,13 +560,13 @@ class MacroEventsProvider:
                 {
                     "range": "FII Net Long 40% – 60%",
                     "state": "Neutral Equilibrium",
-                    "color": "#00c853",
+                    "color": "#16a34a",
                     "rule": "🎯 Option Seller's Sweet Spot. Neither side is overextended. Non-directional Iron Condors and Strangles collect maximum theta decay with minimal gap risk.",
                 },
                 {
                     "range": "FII Net Long < 20%",
                     "state": "Extreme Bearish Oversold / Heavy Short Trap",
-                    "color": "#00e676",
+                    "color": "#059669",
                     "rule": "🚨 Short-Squeeze Alert! High probability of violent short covering rallies. Do NOT sell naked OTM Calls into shallow dips; favor selling Bull Put Spreads.",
                 },
             ],

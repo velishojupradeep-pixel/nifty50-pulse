@@ -229,7 +229,7 @@ class StockPortfolioAnalyzer:
             if (roe_pct >= 14.0 or rev_g >= 10.0) and (0 < pe <= 50.0) and rsi <= 62.0 and (ltp >= sma200 or upside_pct >= 15.0):
                 action = "BUY / ACCUMULATE (3-Yr)"
                 bucket = "BUY"
-                color = "#00e676"
+                color = "#059669"
                 reason = (
                     f"3-Yr Compounder: Strong ROE ({roe_pct}%), Rev Growth ({rev_g:+.1f}%), P/E {pe}, Analyst Upside {upside_pct:+.1f}%. "
                     f"RSI ({rsi}) offers a healthy accumulation zone above/near 200-SMA (₹{sma200:,.0f})."
@@ -245,7 +245,7 @@ class StockPortfolioAnalyzer:
             else:
                 action = "HOLD (3-Yr Compounder)"
                 bucket = "HOLD"
-                color = "#64b5f6"
+                color = "#2563eb"
                 reason = (
                     f"Solid 3-Yr Trajectory: ROE {roe_pct}%, P/E {pe}, 200-SMA ₹{sma200:,.0f}, Analyst Upside {upside_pct:+.1f}%. "
                     "Hold through short-term swings; add more only on dips toward 50/200-SMA."
