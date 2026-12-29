@@ -707,7 +707,7 @@ with ws_tab1:
         <div class="regime-box {box_class}">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <h3 style="margin: 0; color: #0f172a;">{verdict['badge']}</h3>
-                <span style="font-size: 0.9rem; color: #334155; background: #1a1e29; padding: 4px 10px; border-radius: 4px;">
+                <span style="font-size: 0.9rem; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 4px;">
                     ATM Strike: <b>{advisor['atm_strike']}</b> | Expected Move: <b>±{advisor['expected_move_curr']:.0f} pts</b>
                 </span>
             </div>
@@ -717,7 +717,7 @@ with ws_tab1:
             <div style="font-size: 0.95rem; color: #b45309; margin-bottom: 6px;">
                 <b>💡 Recommended Playbook:</b> {verdict['action']}
             </div>
-            <div style="font-size: 0.88rem; color: #ff8a80;">
+            <div style="font-size: 0.88rem; color: #b91c1c;">
                 <b>⚠️ Risk Rule:</b> {verdict['danger_warning']}
             </div>
         </div>
@@ -1949,15 +1949,15 @@ with ws_tab3:
                         <b>Simple Meaning:</b> {cpr_d['simple_term']}
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #64748b;">TC (Top)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{cpr_d['top']:,.1f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #64748b;">Pivot (P)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #2563eb;">₹{cpr_d['pivot']:,.1f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #64748b;">BC (Bottom)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{cpr_d['bottom']:,.1f}</div>
                         </div>
@@ -1986,19 +1986,19 @@ with ws_tab3:
                         <b>Simple Meaning:</b> {cam_d['simple_term']}
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; text-align: center;">
-                        <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px 4px; border-radius: 4px;">
                             <div style="font-size: 0.7rem; color: #ff5252;">H4 (Breakout)</div>
                             <div style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">₹{cam_d['h4']:,.0f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px 4px; border-radius: 4px;">
                             <div style="font-size: 0.7rem; color: #d97706;">H3 (Sell CE)</div>
                             <div style="font-size: 0.95rem; font-weight: 700; color: #059669;">₹{cam_d['h3']:,.0f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px 4px; border-radius: 4px;">
                             <div style="font-size: 0.7rem; color: #d97706;">L3 (Sell PE)</div>
                             <div style="font-size: 0.95rem; font-weight: 700; color: #ff5252;">₹{cam_d['l3']:,.0f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px 4px; border-radius: 4px;">
                             <div style="font-size: 0.7rem; color: #ff5252;">L4 (Breakdown)</div>
                             <div style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">₹{cam_d['l4']:,.0f}</div>
                         </div>
@@ -2028,15 +2028,15 @@ with ws_tab3:
                         <b>Simple Meaning:</b> {bb_d['simple_term']} (Bandwidth: <b>{bb_d['bandwidth_pct']}%</b>)
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #ff5252;">Upper (+2σ Ceiling)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{bb_d['upper']:,.1f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #64748b;">Middle (20 SMA)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #2563eb;">₹{bb_d['middle']:,.1f}</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #059669;">Lower (-2σ Floor)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{bb_d['lower']:,.1f}</div>
                         </div>
@@ -2061,11 +2061,11 @@ with ws_tab3:
                         <b>Simple Meaning:</b> {atr_d['simple_term']}
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #64748b;">14-Day ATR Range</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">±{atr_d['value']:.1f} pts</div>
                         </div>
-                        <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
+                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
                             <div style="font-size: 0.75rem; color: #059669;">Min Safe Strike Buffer (1.25x)</div>
                             <div style="font-size: 1rem; font-weight: 700; color: #059669;">{atr_d['safe_strike_buffer_pts']} pts</div>
                         </div>
@@ -2292,23 +2292,17 @@ with ws_tab3:
                 f"</div>"
             )
 
-        st.markdown(
-            f"""
-            <div class="strike-card" style="padding: 12px 16px; margin-top: 10px; margin-bottom: 12px; border-left: 4px solid #2563eb;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                    <span style="font-size: 0.86rem; font-weight: 700; color: #0f172a;">🌍 Google Finance Global Macro Summary</span>
-                    <span style="font-size: 0.74rem; color: #64748b;">{gf_badge} • Updated {m_updated} IST • <a href="https://www.google.com/finance/" target="_blank" style="color: #2563eb; text-decoration: none;">google.com/finance ↗</a></span>
-                </div>
-                <div style="font-size: 0.84rem; color: #334155; line-height: 1.5; margin-bottom: 10px;">
-                    {m_gf_summary}
-                </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    {pills_html}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        gf_card_html = (
+            f'<div class="strike-card" style="padding: 12px 16px; margin-top: 10px; margin-bottom: 12px; border-left: 4px solid #2563eb;">'
+            f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">'
+            f'<span style="font-size: 0.86rem; font-weight: 700; color: #0f172a;">🌍 Google Finance Global Macro Summary</span>'
+            f'<span style="font-size: 0.74rem; color: #64748b;">{gf_badge} • Updated {m_updated} IST • <a href="https://www.google.com/finance/" target="_blank" style="color: #2563eb; text-decoration: none;">google.com/finance ↗</a></span>'
+            f'</div>'
+            f'<div style="font-size: 0.84rem; color: #334155; line-height: 1.5; margin-bottom: 10px;">{m_gf_summary}</div>'
+            f'<div style="display: flex; gap: 8px; flex-wrap: wrap;">{pills_html}</div>'
+            f'</div>'
         )
+        st.markdown(gf_card_html, unsafe_allow_html=True)
 
     macro_tab1, macro_tab2, macro_tab3 = st.tabs([
         "📅 High-Impact Event & Central Bank Calendar",
