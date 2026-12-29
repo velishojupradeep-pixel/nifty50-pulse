@@ -368,6 +368,61 @@ if "pending_kite_cookie" in st.session_state:
 
 # --- SIDEBAR CONFIGURATION ---
 st.sidebar.title("⚙️ Trading Desk Controls")
+theme_mode = st.sidebar.radio("🎨 Appearance", ["Light", "Dark"], horizontal=True, key="ui_theme_mode")
+if theme_mode == "Dark":
+    st.markdown(
+        """
+        <style>
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+            background-color: #0e1117 !important;
+            color: #eaecef !important;
+        }
+        [data-testid="stSidebar"], [data-testid="stSidebarContent"] {
+            background-color: #131722 !important;
+            color: #eaecef !important;
+        }
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp span, .stApp div {
+            color: #eaecef;
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            background-color: #131722 !important;
+            border-color: #2a2e39 !important;
+        }
+        .stTabs [data-baseweb="tab"] {
+            color: #94a3b8 !important;
+        }
+        .stTabs [aria-selected="true"] {
+            background-color: #1e293b !important;
+            color: #60a5fa !important;
+        }
+        .metric-container, .strike-card {
+            background-color: #131722 !important;
+            border-color: #2a2e39 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+        }
+        .strike-leg-box {
+            background-color: #1a1e29 !important;
+            border-color: #2a2e39 !important;
+        }
+        .regime-green { background-color: rgba(22, 163, 74, 0.14) !important; }
+        .regime-red { background-color: rgba(220, 38, 38, 0.14) !important; }
+        .regime-orange { background-color: rgba(217, 119, 6, 0.14) !important; }
+        .metric-val, .strike-title, .strike-leg-val { color: #f8fafc !important; }
+        .metric-label { color: #94a3b8 !important; }
+        [style*="color: #0f172a"] { color: #f1f5f9 !important; }
+        [style*="color: #334155"] { color: #cbd5e1 !important; }
+        [style*="color: #64748b"] { color: #94a3b8 !important; }
+        [style*="background: #f8fafc"], [style*="background-color: #f8fafc"],
+        [style*="background: #f1f5f9"], [style*="background-color: #f1f5f9"],
+        [style*="background: #eef2f6"] {
+            background: #1a1e29 !important;
+            background-color: #1a1e29 !important;
+            border-color: #2a2e39 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # User Account & Cloud Sync (Supabase)
 with st.sidebar.expander("🔐 User Account (Cloud Sync)", expanded=st.session_state["auth_session"] is None):
@@ -1685,21 +1740,59 @@ with ws_tab2:
 
     st.markdown("---")
 
-with ws_tab3:
-    # --- SECTION: INSTITUTIONAL LARGE-QUANTITY OPTION SELLER DESK ---
+    # --- SUBSECTION: CAPITAL ALLOCATION & MARGIN MULTIPLIER CALCULATOR ---
     from core.institutional import InstitutionalAdvisor
 
+    st.subheader("💰 Capital Allocation & Margin Multiplier Calculator")
+    st.caption(
+        "Track your active NIFTY positions above against your total deployed option-selling capital, "
+        "safe cash reserve, and hedged vs. naked lot capacity."
+    )
+    cap_val = st.slider(
+        "Your Trading Capital Dedicated to Option Selling (₹)",
+        min_value=1_000_000,
+        max_value=50_000_000,
+        value=5_000_000,
+        step=500_000,
+        format="₹%d",
+        key="cap_calc_slider",
+    )
+    c_res = InstitutionalAdvisor.calculate_capital_and_margin(cap_val, ltp)
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Capital Pool", format_inr(c_res['capital_inr']))
+    c2.metric("Safe Deploy Reserve (75%)", format_inr(c_res['safe_deploy_capital']))
+    c3.metric("Naked Capacity (~₹1.25L/lot)", f"{c_res['naked_max_lots']} lots")
+    c4.metric(f"Hedged Capacity ({c_res['capacity_multiplier']}x More)", f"{c_res['hedged_max_lots']} lots")
+
+    st.markdown(
+        f"""
+        <div class="breakeven-corridor" style="text-align: left; padding: 12px 18px;">
+            <div style="font-size: 0.9rem; color: #0f172a; font-weight: 600;">
+                💡 <b>Institutional Efficiency Summary:</b>
+            </div>
+            <div style="font-size: 0.85rem; color: #334155; margin-top: 4px;">
+                With <b>{format_inr(cap_val)}</b>, deploying naked strangles restricts you to only <b>{c_res['naked_max_lots']} lots</b> with unlimited gap risk.
+                By converting to an <b>Institutional Defined-Risk Iron Condor</b> with cheap protection wings, your safe deployment expands to <b>{c_res['hedged_max_lots']} lots ({c_res['capacity_multiplier']}x larger size)</b>,
+                saving <b>{c_res['margin_saved_pct']}% exchange margin</b> while leaving a 25% cash buffer ({format_inr(cap_val * 0.25)}) against intraday volatility spikes.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with ws_tab3:
+    # --- SECTION: INSTITUTIONAL LARGE-QUANTITY OPTION SELLER DESK ---
     st.subheader("🏛️ Institutional Desk: Large-Quantity Option Selling (Heavy Lot Sizing)")
     st.caption(
         "Strategic execution framework for deploying 50 to 1,000+ lots: order slicing (NSE freeze limit: 1,800 units / 72 lots), "
         "strike depth grading, margin relief via wings & dynamic adjustment protocols."
     )
 
-    inst_tab1, inst_tab2, inst_tab3, inst_tab4 = st.tabs([
+    inst_tab1, inst_tab2, inst_tab3 = st.tabs([
         "🛡️ Hedged Large-Lot Playbook",
         "💧 Strike Liquidity & Slicing",
         "🔄 Systematic Adjustment Protocol",
-        "💰 Capital & Margin Sizing Calculator",
     ])
 
     with inst_tab1:
@@ -1821,41 +1914,6 @@ with ws_tab3:
                 """,
                 unsafe_allow_html=True,
             )
-
-    with inst_tab4:
-        st.markdown("**Capital Allocation & Margin Multiplier Calculator**")
-        cap_val = st.slider(
-            "Your Trading Capital Dedicated to Option Selling (₹)",
-            min_value=1_000_000,
-            max_value=50_000_000,
-            value=5_000_000,
-            step=500_000,
-            format="₹%d",
-            key="cap_calc_slider",
-        )
-        c_res = InstitutionalAdvisor.calculate_capital_and_margin(cap_val, ltp)
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Capital Pool", format_inr(c_res['capital_inr']))
-        c2.metric("Safe Deploy Reserve (75%)", format_inr(c_res['safe_deploy_capital']))
-        c3.metric("Naked Capacity (~₹1.25L/lot)", f"{c_res['naked_max_lots']} lots")
-        c4.metric(f"Hedged Capacity ({c_res['capacity_multiplier']}x More)", f"{c_res['hedged_max_lots']} lots")
-
-        st.markdown(
-            f"""
-            <div class="breakeven-corridor" style="text-align: left; padding: 12px 18px;">
-                <div style="font-size: 0.9rem; color: #0f172a; font-weight: 600;">
-                    💡 <b>Institutional Efficiency Summary:</b>
-                </div>
-                <div style="font-size: 0.85rem; color: #334155; margin-top: 4px;">
-                    With <b>{format_inr(cap_val)}</b>, deploying naked strangles restricts you to only <b>{c_res['naked_max_lots']} lots</b> with unlimited gap risk.
-                    By converting to an <b>Institutional Defined-Risk Iron Condor</b> with cheap protection wings, your safe deployment expands to <b>{c_res['hedged_max_lots']} lots ({c_res['capacity_multiplier']}x larger size)</b>,
-                    saving <b>{c_res['margin_saved_pct']}% exchange margin</b> while leaving a 25% cash buffer ({format_inr(cap_val * 0.25)}) against intraday volatility spikes.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
 
     st.markdown("---")
 
