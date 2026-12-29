@@ -407,11 +407,30 @@ if theme_mode == "Dark":
         .regime-green { background-color: rgba(22, 163, 74, 0.14) !important; }
         .regime-red { background-color: rgba(220, 38, 38, 0.14) !important; }
         .regime-orange { background-color: rgba(217, 119, 6, 0.14) !important; }
+        .regime-box, .regime-box *, .breakeven-corridor, .breakeven-corridor * {
+            color: #f1f5f9 !important;
+        }
+        [data-testid="stAlert"] {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #334155 !important;
+        }
+        [data-testid="stAlert"] * { color: #f1f5f9 !important; }
+        [data-baseweb="select"] > div, [data-baseweb="input"] > div, input, textarea {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        button[kind="secondary"], [data-testid="stBaseButton-secondary"] {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
         .metric-val, .strike-title, .strike-leg-val { color: #f8fafc !important; }
         .metric-label { color: #94a3b8 !important; }
-        [style*="color: #0f172a"] { color: #f1f5f9 !important; }
-        [style*="color: #334155"] { color: #cbd5e1 !important; }
-        [style*="color: #64748b"] { color: #94a3b8 !important; }
+        [style*="color: #0f172a"], [style*="color:#0f172a"] { color: #f1f5f9 !important; }
+        [style*="color: #334155"], [style*="color:#334155"] { color: #cbd5e1 !important; }
+        [style*="color: #64748b"], [style*="color:#64748b"] { color: #94a3b8 !important; }
         [style*="background: #f8fafc"], [style*="background-color: #f8fafc"],
         [style*="background: #f1f5f9"], [style*="background-color: #f1f5f9"],
         [style*="background: #eef2f6"] {
@@ -1760,10 +1779,34 @@ with ws_tab2:
     c_res = InstitutionalAdvisor.calculate_capital_and_margin(cap_val, ltp)
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Capital Pool", format_inr(c_res['capital_inr']))
-    c2.metric("Safe Deploy Reserve (75%)", format_inr(c_res['safe_deploy_capital']))
-    c3.metric("Naked Capacity (~₹1.25L/lot)", f"{c_res['naked_max_lots']} lots")
-    c4.metric(f"Hedged Capacity ({c_res['capacity_multiplier']}x More)", f"{c_res['hedged_max_lots']} lots")
+    with c1:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #2563eb;padding:12px 14px;'>"
+            f"<div class='metric-label'>Capital Pool</div>"
+            f"<div class='metric-val' style='font-size:1.2rem;'>{format_inr(c_res['capital_inr'])}</div></div>",
+            unsafe_allow_html=True,
+        )
+    with c2:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #16a34a;padding:12px 14px;'>"
+            f"<div class='metric-label'>Safe Deploy (75%)</div>"
+            f"<div class='metric-val' style='font-size:1.2rem;'>{format_inr(c_res['safe_deploy_capital'])}</div></div>",
+            unsafe_allow_html=True,
+        )
+    with c3:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #d97706;padding:12px 14px;'>"
+            f"<div class='metric-label'>Naked (~₹1.25L/lot)</div>"
+            f"<div class='metric-val' style='font-size:1.2rem;'>{c_res['naked_max_lots']} lots</div></div>",
+            unsafe_allow_html=True,
+        )
+    with c4:
+        st.markdown(
+            f"<div class='metric-container' style='border-top:3px solid #059669;padding:12px 14px;'>"
+            f"<div class='metric-label'>Hedged ({c_res['capacity_multiplier']}x More)</div>"
+            f"<div class='metric-val' style='font-size:1.2rem;color:#059669;'>{c_res['hedged_max_lots']} lots</div></div>",
+            unsafe_allow_html=True,
+        )
 
     st.markdown(
         f"""
