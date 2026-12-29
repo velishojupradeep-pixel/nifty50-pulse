@@ -58,14 +58,14 @@ st.markdown(
     <style>
     /* Metric Cards */
     .metric-container {
-        background-color: #131722;
-        border: 1px solid #2a2e39;
+        background-color: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e2e8f0;
         border-radius: 8px;
         padding: 14px 18px;
         margin-bottom: 12px;
     }
     .metric-label {
-        color: #848e9c;
+        color: #64748b;
         font-size: 0.82rem;
         font-weight: 500;
         text-transform: uppercase;
@@ -74,16 +74,16 @@ st.markdown(
     .metric-val {
         font-size: 1.6rem;
         font-weight: 700;
-        color: #eaecef;
+        color: #0f172a;
         margin: 4px 0;
     }
     .metric-sub {
         font-size: 0.85rem;
         font-weight: 600;
     }
-    .pos-val { color: #00c853 !important; }
+    .pos-val { color: #16a34a !important; }
     .neg-val { color: #ff3344 !important; }
-    .neutral-val { color: #848e9c !important; }
+    .neutral-val { color: #64748b !important; }
 
     /* Regime Callout Banner */
     .regime-box {
@@ -94,7 +94,7 @@ st.markdown(
     }
     .regime-green {
         background-color: rgba(0, 200, 83, 0.1);
-        border-color: #00c853;
+        border-color: #16a34a;
     }
     .regime-red {
         background-color: rgba(255, 51, 68, 0.1);
@@ -107,28 +107,28 @@ st.markdown(
 
     /* Strike Recommendation Cards */
     .strike-card {
-        background-color: #131722;
-        border: 1px solid #2a2e39;
+        background-color: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e2e8f0;
         border-radius: 10px;
         padding: 18px 20px;
         margin-bottom: 16px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
     .strike-title {
         font-size: 1.15rem;
         font-weight: 700;
-        color: #eaecef;
+        color: #0f172a;
         margin-bottom: 4px;
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
     .strike-leg-box {
-        background-color: #1a1e29;
+        background-color: #f8fafc;
         border-radius: 6px;
         padding: 12px 14px;
         margin: 8px 0;
-        border-left: 4px solid #00c853;
+        border-left: 4px solid #16a34a;
     }
     .strike-leg-box.pe {
         border-left: 4px solid #ff3344;
@@ -136,11 +136,11 @@ st.markdown(
     .strike-leg-val {
         font-size: 1.35rem;
         font-weight: 700;
-        color: #ffffff;
+        color: #0f172a;
     }
     .breakeven-corridor {
         background: linear-gradient(90deg, rgba(255,51,68,0.15) 0%, rgba(0,200,83,0.15) 50%, rgba(255,51,68,0.15) 100%);
-        border: 1px solid #2a2e39;
+        border: 1px solid #e2e8f0;
         border-radius: 6px;
         padding: 10px 14px;
         text-align: center;
@@ -327,7 +327,7 @@ if "pending_kite_cookie" in st.session_state:
         cookie_ctrl.set("nifty_kite_cfg", k_cook_val, path="/", max_age=2592000, same_site="lax")
 
 # --- SIDEBAR CONFIGURATION ---
-st.sidebar.title("⚡ Option Radar Settings")
+st.sidebar.title("⚙️ Trading Desk Controls")
 
 # User Account & Cloud Sync (Supabase)
 with st.sidebar.expander("🔐 User Account (Cloud Sync)", expanded=st.session_state["auth_session"] is None):
@@ -512,8 +512,8 @@ st.markdown(
     """
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
         <div>
-            <h1 style="margin: 0; padding: 0; font-size: 2.2rem; color: #eaecef;">⚡ NIFTY 50 Pulse & Option Seller Radar</h1>
-            <div style="color: #848e9c; font-size: 0.95rem; margin-top: 2px;">
+            <h1 style="margin: 0; padding: 0; font-size: 2.2rem; color: #0f172a;">⚡ NIFTY 50 Pulse & Option Seller Radar</h1>
+            <div style="color: #64748b; font-size: 0.95rem; margin-top: 2px;">
                 Real-time constituent weightage tracker, index point contribution, heavyweight alignment, and live NSE Option Chain.
             </div>
         </div>
@@ -552,7 +552,7 @@ with col_gift:
         <div class="metric-container">
             <div class="metric-label" style="display: flex; justify-content: space-between;">
                 <span>GIFT NIFTY</span>
-                <span style="font-size: 0.7rem; color: #64b5f6;">NSE IX</span>
+                <span style="font-size: 0.7rem; color: #2563eb;">NSE IX</span>
             </div>
             <div class="metric-val">{gift_price:,.2f}</div>
             <div class="metric-sub {gift_color}">{gift_sign}{gift_change:,.1f} ({gift_sign}{gift_pct:.2f}%)</div>
@@ -569,7 +569,7 @@ with col1:
             <div class="metric-label">NIFTY 50 SPOT</div>
             <div class="metric-val">{ltp:,.2f}</div>
             <div class="metric-sub {color_class}">{sign}{change:,.2f} ({sign}{p_change:.2f}%)</div>
-            <div style="font-size: 0.75rem; color: #848e9c; margin-top: 2px;">Prev: {n_meta.get('previousClose', ltp):,.1f}</div>
+            <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Prev: {n_meta.get('previousClose', ltp):,.1f}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -659,11 +659,11 @@ st.markdown(
     <div class="regime-box {box_class}">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <h3 style="margin: 0; color: #ffffff;">{verdict['badge']}</h3>
-            <span style="font-size: 0.9rem; color: #cfd8dc; background: #1a1e29; padding: 4px 10px; border-radius: 4px;">
+            <span style="font-size: 0.9rem; color: #334155; background: #1a1e29; padding: 4px 10px; border-radius: 4px;">
                 ATM Strike: <b>{advisor['atm_strike']}</b> | Expected Move: <b>±{advisor['expected_move_curr']:.0f} pts</b>
             </span>
         </div>
-        <div style="font-size: 1.0rem; color: #eaecef; margin-bottom: 6px;">
+        <div style="font-size: 1.0rem; color: #0f172a; margin-bottom: 6px;">
             <b>Market Condition:</b> {verdict['summary']}
         </div>
         <div style="font-size: 0.95rem; color: #ffeb3b; margin-bottom: 6px;">
@@ -681,15 +681,15 @@ st.markdown(
 rec_col1, rec_col2 = st.columns(2)
 
 live_badge_text = (
-    f"🟢 Verified Live Data Direct from <a href='https://www.nseindia.com/option-chain' target='_blank' style='color: #64b5f6; font-weight: 600; text-decoration: underline;'>NSE India Option Chain</a> ({advisor['nse_timestamp']})"
+    f"🟢 Verified Live Data Direct from <a href='https://www.nseindia.com/option-chain' target='_blank' style='color: #2563eb; font-weight: 600; text-decoration: underline;'>NSE India Option Chain</a> ({advisor['nse_timestamp']})"
     if advisor.get("is_live_nse")
     else "⚡ Real-time Analytics Engine (NSE Baseline)"
 )
 st.markdown(
     f"""
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #131722; padding: 10px 16px; border-radius: 6px; border: 1px solid #2a2e39;">
-        <span style="font-size: 0.85rem; color: #90a4ae;">{live_badge_text} &nbsp;|&nbsp; Official Expiries directly from NSE</span>
-        <a href="https://www.nseindia.com/option-chain" target="_blank" style="color: #64b5f6; font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); padding: 10px 16px; border-radius: 6px; border: 1px solid #e2e8f0;">
+        <span style="font-size: 0.85rem; color: #475569;">{live_badge_text} &nbsp;|&nbsp; Official Expiries directly from NSE</span>
+        <a href="https://www.nseindia.com/option-chain" target="_blank" style="color: #2563eb; font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
             🔗 Open nseindia.com/option-chain in new tab ↗
         </a>
     </div>
@@ -705,25 +705,25 @@ with rec_col1:
         <div class="strike-card">
             <div class="strike-title">
                 <span>⚡ CURRENT EXPIRY: {curr_rec['expiry_name']}</span>
-                <span style="font-size: 0.85rem; color: #00e676; background: rgba(0,230,118,0.1); padding: 2px 8px; border-radius: 4px;">{curr_rec['strategy_bias']}</span>
+                <span style="font-size: 0.85rem; color: #059669; background: rgba(0,230,118,0.1); padding: 2px 8px; border-radius: 4px;">{curr_rec['strategy_bias']}</span>
             </div>
-            <div style="color: #848e9c; font-size: 0.9rem; margin-bottom: 12px;">
+            <div style="color: #64748b; font-size: 0.9rem; margin-bottom: 12px;">
                 <b>Strategy:</b> {curr_rec['strategy_name']}
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div class="strike-leg-box">
                     <div style="display: flex; justify-content: space-between;">
-                        <span style="color: #00c853; font-size: 0.8rem; font-weight: 700;">SELL CALL (CE)</span>
-                        <span style="color: #00e676; font-size: 0.85rem; font-weight: 700;">₹{curr_rec['ce_ltp']:.2f} LTP</span>
+                        <span style="color: #16a34a; font-size: 0.8rem; font-weight: 700;">SELL CALL (CE)</span>
+                        <span style="color: #059669; font-size: 0.85rem; font-weight: 700;">₹{curr_rec['ce_ltp']:.2f} LTP</span>
                     </div>
                     <div class="strike-leg-val">{curr_rec['sell_ce']} CE</div>
-                    <div style="font-size: 0.78rem; color: #848e9c; margin-top: 2px;">
+                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                         +{curr_rec['ce_otm_pts']} pts (+{curr_rec['ce_otm_pct']}%) OTM | IV: {curr_rec['ce_iv']:.1f}%
                     </div>
-                    <div style="font-size: 0.74rem; color: #90a4ae; margin-top: 2px;">
+                    <div style="font-size: 0.74rem; color: #475569; margin-top: 2px;">
                         OI: <b>{curr_rec['ce_oi']:,}</b>
                     </div>
-                    <div style="font-size: 0.75rem; color: #64b5f6; margin-top: 4px;">
+                    <div style="font-size: 0.75rem; color: #2563eb; margin-top: 4px;">
                         🛡️ Buy <b>{curr_rec['hedge_ce']} CE</b> {hedge_ce_note}
                     </div>
                 </div>
@@ -733,28 +733,28 @@ with rec_col1:
                         <span style="color: #ff5252; font-size: 0.85rem; font-weight: 700;">₹{curr_rec['pe_ltp']:.2f} LTP</span>
                     </div>
                     <div class="strike-leg-val">{curr_rec['sell_pe']} PE</div>
-                    <div style="font-size: 0.78rem; color: #848e9c; margin-top: 2px;">
+                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                         -{curr_rec['pe_otm_pts']} pts (-{curr_rec['pe_otm_pct']}%) OTM | IV: {curr_rec['pe_iv']:.1f}%
                     </div>
-                    <div style="font-size: 0.74rem; color: #90a4ae; margin-top: 2px;">
+                    <div style="font-size: 0.74rem; color: #475569; margin-top: 2px;">
                         OI: <b>{curr_rec['pe_oi']:,}</b>
                     </div>
-                    <div style="font-size: 0.75rem; color: #64b5f6; margin-top: 4px;">
+                    <div style="font-size: 0.75rem; color: #2563eb; margin-top: 4px;">
                         🛡️ Buy <b>{curr_rec['hedge_pe']} PE</b> {hedge_pe_note}
                     </div>
                 </div>
             </div>
             <div class="breakeven-corridor">
-                <div style="font-size: 0.78rem; color: #848e9c; display: flex; justify-content: space-between;">
-                    <span>LIVE PREMIUM: <b style="color: #00e676;">₹{curr_rec['total_premium']:.2f}</b></span>
+                <div style="font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between;">
+                    <span>LIVE PREMIUM: <b style="color: #059669;">₹{curr_rec['total_premium']:.2f}</b></span>
                     <span>ATM Straddle: <b>₹{advisor['atm_straddle_curr']:.2f}</b></span>
                     <span>PCR: <b>{advisor['pcr']:.2f}</b> | Max Pain: <b>{advisor['max_pain']}</b></span>
                 </div>
-                <div style="font-size: 1.05rem; font-weight: 700; color: #eaecef; margin: 4px 0;">
-                    {curr_rec['lower_breakeven']} &nbsp;⟵ &nbsp;<span style="color: #00c853;">{curr_rec['safe_range_pts']} pts Safe Zone</span> &nbsp;⟶ &nbsp;{curr_rec['upper_breakeven']}
+                <div style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 4px 0;">
+                    {curr_rec['lower_breakeven']} &nbsp;⟵ &nbsp;<span style="color: #16a34a;">{curr_rec['safe_range_pts']} pts Safe Zone</span> &nbsp;⟶ &nbsp;{curr_rec['upper_breakeven']}
                 </div>
             </div>
-            <div style="font-size: 0.76rem; color: #848e9c; margin-top: 8px;">
+            <div style="font-size: 0.76rem; color: #64748b; margin-top: 8px;">
                 <b>Adjustment Trigger:</b> {curr_rec['stop_loss_guideline']}
             </div>
         </div>
@@ -772,23 +772,23 @@ with rec_col2:
                 <span>🗓️ UPCOMING EXPIRY: {next_rec['expiry_name']}</span>
                 <span style="font-size: 0.85rem; color: #ffb300; background: rgba(255,179,0,0.1); padding: 2px 8px; border-radius: 4px;">{next_rec['strategy_bias']}</span>
             </div>
-            <div style="color: #848e9c; font-size: 0.9rem; margin-bottom: 12px;">
+            <div style="color: #64748b; font-size: 0.9rem; margin-bottom: 12px;">
                 <b>Strategy:</b> {next_rec['strategy_name']}
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div class="strike-leg-box">
                     <div style="display: flex; justify-content: space-between;">
-                        <span style="color: #00c853; font-size: 0.8rem; font-weight: 700;">SELL CALL (CE)</span>
-                        <span style="color: #00e676; font-size: 0.85rem; font-weight: 700;">₹{next_rec['ce_ltp']:.2f} LTP</span>
+                        <span style="color: #16a34a; font-size: 0.8rem; font-weight: 700;">SELL CALL (CE)</span>
+                        <span style="color: #059669; font-size: 0.85rem; font-weight: 700;">₹{next_rec['ce_ltp']:.2f} LTP</span>
                     </div>
                     <div class="strike-leg-val">{next_rec['sell_ce']} CE</div>
-                    <div style="font-size: 0.78rem; color: #848e9c; margin-top: 2px;">
+                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                         +{next_rec['ce_otm_pts']} pts (+{next_rec['ce_otm_pct']}%) OTM | IV: {next_rec['ce_iv']:.1f}%
                     </div>
-                    <div style="font-size: 0.74rem; color: #90a4ae; margin-top: 2px;">
+                    <div style="font-size: 0.74rem; color: #475569; margin-top: 2px;">
                         OI: <b>{next_rec['ce_oi']:,}</b>
                     </div>
-                    <div style="font-size: 0.75rem; color: #64b5f6; margin-top: 4px;">
+                    <div style="font-size: 0.75rem; color: #2563eb; margin-top: 4px;">
                         🛡️ Buy <b>{next_rec['hedge_ce']} CE</b> {hedge_ce_note_next}
                     </div>
                 </div>
@@ -798,28 +798,28 @@ with rec_col2:
                         <span style="color: #ff5252; font-size: 0.85rem; font-weight: 700;">₹{next_rec['pe_ltp']:.2f} LTP</span>
                     </div>
                     <div class="strike-leg-val">{next_rec['sell_pe']} PE</div>
-                    <div style="font-size: 0.78rem; color: #848e9c; margin-top: 2px;">
+                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                         -{next_rec['pe_otm_pts']} pts (-{next_rec['pe_otm_pct']}%) OTM | IV: {next_rec['pe_iv']:.1f}%
                     </div>
-                    <div style="font-size: 0.74rem; color: #90a4ae; margin-top: 2px;">
+                    <div style="font-size: 0.74rem; color: #475569; margin-top: 2px;">
                         OI: <b>{next_rec['pe_oi']:,}</b>
                     </div>
-                    <div style="font-size: 0.75rem; color: #64b5f6; margin-top: 4px;">
+                    <div style="font-size: 0.75rem; color: #2563eb; margin-top: 4px;">
                         🛡️ Buy <b>{next_rec['hedge_pe']} PE</b> {hedge_pe_note_next}
                     </div>
                 </div>
             </div>
             <div class="breakeven-corridor">
-                <div style="font-size: 0.78rem; color: #848e9c; display: flex; justify-content: space-between;">
-                    <span>LIVE PREMIUM: <b style="color: #00e676;">₹{next_rec['total_premium']:.2f}</b></span>
+                <div style="font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between;">
+                    <span>LIVE PREMIUM: <b style="color: #059669;">₹{next_rec['total_premium']:.2f}</b></span>
                     <span>Safe Corridor: <b>{next_rec['safe_range_pts']} pts</b></span>
                     <span>DTE: <b>{next_rec['dte']} Days</b></span>
                 </div>
-                <div style="font-size: 1.05rem; font-weight: 700; color: #eaecef; margin: 4px 0;">
-                    {next_rec['lower_breakeven']} &nbsp;⟵ &nbsp;<span style="color: #00c853;">{next_rec['safe_range_pts']} pts Safe Zone</span> &nbsp;⟶ &nbsp;{next_rec['upper_breakeven']}
+                <div style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 4px 0;">
+                    {next_rec['lower_breakeven']} &nbsp;⟵ &nbsp;<span style="color: #16a34a;">{next_rec['safe_range_pts']} pts Safe Zone</span> &nbsp;⟶ &nbsp;{next_rec['upper_breakeven']}
                 </div>
             </div>
-            <div style="font-size: 0.76rem; color: #848e9c; margin-top: 8px;">
+            <div style="font-size: 0.76rem; color: #64748b; margin-top: 8px;">
                 <b>Adjustment Trigger:</b> {next_rec['stop_loss_guideline']}
             </div>
         </div>
@@ -832,8 +832,8 @@ with st.expander("📊 View Live NSE Option Chain Table (Direct from nseindia.co
     st.markdown(
         f"""
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="color: #848e9c; font-size: 0.88rem;">Official live strike chain from NSE India for current expiry <b>{curr_rec['expiry_date']}</b> (Underlying: ₹{advisor.get('atm_strike', 24600):,})</span>
-            <a href="https://www.nseindia.com/option-chain" target="_blank" style="background: rgba(25, 118, 210, 0.15); color: #64b5f6; border: 1px solid #1976d2; padding: 4px 12px; border-radius: 4px; text-decoration: none; font-size: 0.82rem; font-weight: 600;">
+            <span style="color: #64748b; font-size: 0.88rem;">Official live strike chain from NSE India for current expiry <b>{curr_rec['expiry_date']}</b> (Underlying: ₹{advisor.get('atm_strike', 24600):,})</span>
+            <a href="https://www.nseindia.com/option-chain" target="_blank" style="background: rgba(25, 118, 210, 0.15); color: #2563eb; border: 1px solid #1976d2; padding: 4px 12px; border-radius: 4px; text-decoration: none; font-size: 0.82rem; font-weight: 600;">
                 ↗ Open nseindia.com/option-chain
             </a>
         </div>
@@ -911,9 +911,9 @@ st.markdown(
     <div class="strike-card" style="border-left: 4px solid {w_plan['regime_color']}; padding: 12px 16px; margin-bottom: 10px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
             <span style="font-size: 0.96rem; font-weight: 800; color: {w_plan['regime_color']};">🚦 Regime Gate: {w_plan['regime_level']} • {w_plan['structure_mode']}</span>
-            <span style="font-size: 0.8rem; color: #cfd8dc;">Expiry: <b>{w_plan['expiry']}</b> ({w_plan['dte']} DTE) • Recommended Size: <b>{w_plan['recommended_lots']} Lot(s) ({w_plan['total_qty']} Qty)</b></span>
+            <span style="font-size: 0.8rem; color: #334155;">Expiry: <b>{w_plan['expiry']}</b> ({w_plan['dte']} DTE) • Recommended Size: <b>{w_plan['recommended_lots']} Lot(s) ({w_plan['total_qty']} Qty)</b></span>
         </div>
-        <div style="font-size: 0.82rem; color: #848e9c;">{' '.join(w_plan['regime_notes'])}</div>
+        <div style="font-size: 0.82rem; color: #64748b;">{' '.join(w_plan['regime_notes'])}</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -922,18 +922,18 @@ st.markdown(
 wk1, wk2, wk3, wk4 = st.columns(4)
 with wk1:
     st.markdown(
-        f"<div class='metric-container' style='border-top:3px solid #00e676;padding:12px 14px;'>"
+        f"<div class='metric-container' style='border-top:3px solid #059669;padding:12px 14px;'>"
         f"<div class='metric-label'>Net Credit & Max Profit</div>"
-        f"<div class='metric-val' style='font-size:1.35rem;color:#00e676;'>{w_plan['net_credit_pts']:.2f} pts (₹{w_plan['max_profit_rs']:,.0f})</div>"
-        f"<div style='font-size:0.74rem;color:#848e9c;'>Max ROI on Capital: {w_plan['est_max_roi_on_capital']:.2f}%</div></div>",
+        f"<div class='metric-val' style='font-size:1.35rem;color:#059669;'>{w_plan['net_credit_pts']:.2f} pts (₹{w_plan['max_profit_rs']:,.0f})</div>"
+        f"<div style='font-size:0.74rem;color:#64748b;'>Max ROI on Capital: {w_plan['est_max_roi_on_capital']:.2f}%</div></div>",
         unsafe_allow_html=True,
     )
 with wk2:
     st.markdown(
-        f"<div class='metric-container' style='border-top:3px solid #64b5f6;padding:12px 14px;'>"
+        f"<div class='metric-container' style='border-top:3px solid #2563eb;padding:12px 14px;'>"
         f"<div class='metric-label'>65% Profit-Book Target</div>"
-        f"<div class='metric-val' style='font-size:1.35rem;color:#64b5f6;'>₹{w_plan['profit_book_target_rs']:,.0f} ({w_plan['est_roi_on_capital']:.2f}%)</div>"
-        f"<div style='font-size:0.74rem;color:#848e9c;'>Goal ({sys_target:.1f}%): ₹{w_plan['target_weekly_rs']:,.0f}</div></div>",
+        f"<div class='metric-val' style='font-size:1.35rem;color:#2563eb;'>₹{w_plan['profit_book_target_rs']:,.0f} ({w_plan['est_roi_on_capital']:.2f}%)</div>"
+        f"<div style='font-size:0.74rem;color:#64748b;'>Goal ({sys_target:.1f}%): ₹{w_plan['target_weekly_rs']:,.0f}</div></div>",
         unsafe_allow_html=True,
     )
 with wk3:
@@ -941,15 +941,15 @@ with wk3:
         f"<div class='metric-container' style='border-top:3px solid #ff5252;padding:12px 14px;'>"
         f"<div class='metric-label'>Hard Weekly SL / Wing Cap</div>"
         f"<div class='metric-val' style='font-size:1.35rem;color:#ff5252;'>₹{w_plan['hard_sl_rs']:,.0f}</div>"
-        f"<div style='font-size:0.74rem;color:#848e9c;'>Wing Capped Max Risk: -₹{w_plan['capped_max_loss_rs']:,.0f}</div></div>",
+        f"<div style='font-size:0.74rem;color:#64748b;'>Wing Capped Max Risk: -₹{w_plan['capped_max_loss_rs']:,.0f}</div></div>",
         unsafe_allow_html=True,
     )
 with wk4:
     st.markdown(
         f"<div class='metric-container' style='border-top:3px solid #ffb300;padding:12px 14px;'>"
         f"<div class='metric-label'>Safe Zone & Margin</div>"
-        f"<div class='metric-val' style='font-size:1.1rem;color:#eaecef;'>{w_plan['lower_be']:,.0f} ↔ {w_plan['upper_be']:,.0f}</div>"
-        f"<div style='font-size:0.74rem;color:#848e9c;'>Deployed: ₹{w_plan['deployed_margin']:,.0f} • Reserve: ₹{w_plan['reserve_cash']:,.0f}</div></div>",
+        f"<div class='metric-val' style='font-size:1.1rem;color:#0f172a;'>{w_plan['lower_be']:,.0f} ↔ {w_plan['upper_be']:,.0f}</div>"
+        f"<div style='font-size:0.74rem;color:#64748b;'>Deployed: ₹{w_plan['deployed_margin']:,.0f} • Reserve: ₹{w_plan['reserve_cash']:,.0f}</div></div>",
         unsafe_allow_html=True,
     )
 
@@ -958,13 +958,13 @@ st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 # 4-Leg Blueprint + 1-Click Load Button
 leg_cols = st.columns(4)
 for idx, wleg in enumerate(w_plan["legs"]):
-    s_col = "#ff5252" if wleg["side"] == "SELL" else "#64b5f6"
+    s_col = "#ff5252" if wleg["side"] == "SELL" else "#2563eb"
     with leg_cols[idx]:
         st.markdown(
             f"<div class='strike-card' style='padding:10px 12px;border-left:3px solid {s_col};'>"
             f"<div style='font-size:0.74rem;font-weight:800;color:{s_col};'>{wleg['side']} {wleg['lots']} LOT(S)</div>"
-            f"<div style='font-size:1.05rem;font-weight:800;color:#eaecef;'>{wleg['strike']} {wleg['type']}</div>"
-            f"<div style='font-size:0.8rem;color:#cfd8dc;'>Live LTP: <b>₹{wleg['entry_price']:.2f}</b></div>"
+            f"<div style='font-size:1.05rem;font-weight:800;color:#0f172a;'>{wleg['strike']} {wleg['type']}</div>"
+            f"<div style='font-size:0.8rem;color:#334155;'>Live LTP: <b>₹{wleg['entry_price']:.2f}</b></div>"
             f"</div>",
             unsafe_allow_html=True,
         )
@@ -1266,7 +1266,7 @@ if active_pos_list:
     mtm_val = eval_res["total_pnl"]
     realized_val = eval_res.get("realized_pnl", 0.0)
     open_val = eval_res.get("open_mtm_pnl", 0.0)
-    mtm_color = "#00e676" if mtm_val >= 0 else "#ff5252"
+    mtm_color = "#059669" if mtm_val >= 0 else "#ff5252"
     mtm_sign = "+" if mtm_val >= 0 else ""
 
     with pk1:
@@ -1275,7 +1275,7 @@ if active_pos_list:
             <div class="metric-container" style="border-top: 3px solid {mtm_color}; padding: 12px 14px;">
                 <div class="metric-label">Today's Total P&L</div>
                 <div class="metric-val" style="font-size: 1.45rem; color: {mtm_color};">{mtm_sign}₹{mtm_val:,.0f}</div>
-                <div style="font-size: 0.72rem; color: #848e9c;">Realized: ₹{realized_val:,.0f} • Open MTM: ₹{open_val:,.0f}</div>
+                <div style="font-size: 0.72rem; color: #64748b;">Realized: ₹{realized_val:,.0f} • Open MTM: ₹{open_val:,.0f}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1283,37 +1283,37 @@ if active_pos_list:
     with pk2:
         st.markdown(
             f"""
-            <div class="metric-container" style="border-top: 3px solid #64b5f6; padding: 12px 14px;">
+            <div class="metric-container" style="border-top: 3px solid #2563eb; padding: 12px 14px;">
                 <div class="metric-label">Detected Strategy</div>
-                <div class="metric-val" style="font-size: 1.05rem; color: #eaecef;">{eval_res['structure']}</div>
-                <div style="font-size: 0.74rem; color: #848e9c;">Breakevens: {', '.join(str(b) for b in eval_res['breakevens']) if eval_res['breakevens'] else 'N/A'}</div>
+                <div class="metric-val" style="font-size: 1.05rem; color: #0f172a;">{eval_res['structure']}</div>
+                <div style="font-size: 0.74rem; color: #64748b;">Breakevens: {', '.join(str(b) for b in eval_res['breakevens']) if eval_res['breakevens'] else 'N/A'}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
     with pk3:
         nd = eval_res["net_delta"]
-        nd_color = "#00c853" if abs(nd) < 0.25 else ("#64b5f6" if nd > 0 else "#ff9800")
+        nd_color = "#16a34a" if abs(nd) < 0.25 else ("#2563eb" if nd > 0 else "#ff9800")
         nd_bias = "Delta-Neutral" if abs(nd) < 0.25 else ("Net Bullish" if nd > 0 else "Net Bearish")
         st.markdown(
             f"""
             <div class="metric-container" style="border-top: 3px solid {nd_color}; padding: 12px 14px;">
                 <div class="metric-label">Net Portfolio Delta</div>
                 <div class="metric-val" style="font-size: 1.45rem; color: {nd_color};">{nd:+.2f}</div>
-                <div style="font-size: 0.74rem; color: #848e9c;">{nd_bias}</div>
+                <div style="font-size: 0.74rem; color: #64748b;">{nd_bias}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
     with pk4:
-        rp_color = "#00c853" if eval_res["is_hedged"] else "#ff5252"
+        rp_color = "#16a34a" if eval_res["is_hedged"] else "#ff5252"
         max_p = eval_res.get("max_profit", 0.0)
         st.markdown(
             f"""
             <div class="metric-container" style="border-top: 3px solid {rp_color}; padding: 12px 14px;">
                 <div class="metric-label">Risk Profile</div>
                 <div class="metric-val" style="font-size: 1.0rem; color: {rp_color};">{eval_res['risk_profile']}</div>
-                <div style="font-size: 0.74rem; color: #848e9c;">Max Expiry Profit: ₹{max_p:,.0f}</div>
+                <div style="font-size: 0.74rem; color: #64748b;">Max Expiry Profit: ₹{max_p:,.0f}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1337,8 +1337,8 @@ if active_pos_list:
 
     for leg in eval_res["enriched_legs"]:
         l_col1, l_col2, l_col3 = st.columns([10.5, 0.75, 0.75])
-        side_color = "#ff5252" if leg["side"] == "SELL" else "#64b5f6"
-        pnl_color = "#00e676" if leg["pnl"] >= 0 else "#ff5252"
+        side_color = "#ff5252" if leg["side"] == "SELL" else "#2563eb"
+        pnl_color = "#059669" if leg["pnl"] >= 0 else "#ff5252"
         pnl_sign = "+" if leg["pnl"] >= 0 else ""
         with l_col1:
             price_trail = (
@@ -1352,14 +1352,14 @@ if active_pos_list:
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <span style="font-weight: 800; color: {side_color}; font-size: 0.86rem;">{leg['side']}</span>
-                            <span style="font-weight: 800; color: #eaecef; font-size: 0.96rem; margin-left: 6px;">NIFTY {leg['strike']} {leg['type']}</span>
-                            <span style="font-size: 0.78rem; color: #848e9c; margin-left: 8px;">{leg['expiry']} • {leg['lots']} lot(s) ({leg['qty']} qty)</span>
+                            <span style="font-weight: 800; color: #0f172a; font-size: 0.96rem; margin-left: 6px;">NIFTY {leg['strike']} {leg['type']}</span>
+                            <span style="font-size: 0.78rem; color: #64748b; margin-left: 8px;">{leg['expiry']} • {leg['lots']} lot(s) ({leg['qty']} qty)</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-                            <span style="font-size: 0.82rem; color: #cfd8dc;">{price_trail}</span>
-                            <span style="font-size: 0.82rem; color: #848e9c;">Dist: <b>{leg['dist_pts']:+.0f} pts</b> ({leg['dist_pct']:+.2f}%)</span>
+                            <span style="font-size: 0.82rem; color: #334155;">{price_trail}</span>
+                            <span style="font-size: 0.82rem; color: #64748b;">Dist: <b>{leg['dist_pts']:+.0f} pts</b> ({leg['dist_pct']:+.2f}%)</span>
                             <span style="font-size: 0.9rem; font-weight: 800; color: {pnl_color};">{pnl_sign}₹{leg['pnl']:,.0f} ({leg['pts_pnl']:+.2f} pts)</span>
-                            <span style="font-size: 0.72rem; font-weight: 700; color: {leg['status_color']}; background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">{leg['status']}</span>
+                            <span style="font-size: 0.72rem; font-weight: 700; color: {leg['status_color']}; background: #f1f5f9; padding: 2px 8px; border-radius: 4px;">{leg['status']}</span>
                         </div>
                     </div>
                 </div>
@@ -1446,9 +1446,9 @@ if active_pos_list:
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                         <span style="font-size: 0.72rem; font-weight: 700; color: {sug['color']};">{sug['category']} • {sug['priority']}</span>
                     </div>
-                    <div style="font-size: 0.92rem; font-weight: 700; color: #eaecef; margin-bottom: 4px;">{sug['title']}</div>
-                    <div style="font-size: 0.83rem; color: #cfd8dc; line-height: 1.45; margin-bottom: 4px;">{sug['action']}</div>
-                    <div style="font-size: 0.76rem; color: #848e9c;"><i>Why: {sug['why']}</i></div>
+                    <div style="font-size: 0.92rem; font-weight: 700; color: #0f172a; margin-bottom: 4px;">{sug['title']}</div>
+                    <div style="font-size: 0.83rem; color: #334155; line-height: 1.45; margin-bottom: 4px;">{sug['action']}</div>
+                    <div style="font-size: 0.76rem; color: #64748b;"><i>Why: {sug['why']}</i></div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1465,12 +1465,12 @@ if active_pos_list:
                     y=pc["pnls"],
                     mode="lines",
                     name="Expiry P&L",
-                    line=dict(color="#64b5f6", width=2.5),
+                    line=dict(color="#2563eb", width=2.5),
                     fill="tozeroy",
                     fillcolor="rgba(100, 181, 246, 0.12)",
                 )
             )
-            fig_payoff.add_hline(y=0, line_dash="dash", line_color="#848e9c", line_width=1)
+            fig_payoff.add_hline(y=0, line_dash="dash", line_color="#64748b", line_width=1)
             if ltp > 0:
                 fig_payoff.add_vline(
                     x=ltp,
@@ -1480,11 +1480,11 @@ if active_pos_list:
                     annotation_position="top right",
                 )
             fig_payoff.update_layout(
-                template="plotly_dark",
+                template="plotly_white",
                 height=320,
                 margin=dict(l=10, r=10, t=25, b=10),
                 paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(255,255,255,0.02)",
+                plot_bgcolor="#f8fafc",
                 xaxis_title="NIFTY Expiry Spot",
                 yaxis_title="P&L (₹)",
                 showlegend=False,
@@ -1657,15 +1657,15 @@ with inst_tab1:
     with h_col1:
         st.markdown(
             f"""
-            <div class="strike-card" style="border-left: 4px solid #00c853;">
+            <div class="strike-card" style="border-left: 4px solid #16a34a;">
                 <div class="strike-title">
                     <span>1. Defined-Risk Institutional Iron Condor</span>
-                    <span style="font-size: 0.8rem; color: #00e676; background: rgba(0,230,118,0.1); padding: 2px 8px; border-radius: 4px;">Recommended for 100+ Lots</span>
+                    <span style="font-size: 0.8rem; color: #059669; background: rgba(0,230,118,0.1); padding: 2px 8px; border-radius: 4px;">Recommended for 100+ Lots</span>
                 </div>
-                <div style="font-size: 0.9rem; color: #cfd8dc; margin-bottom: 8px;">
+                <div style="font-size: 0.9rem; color: #334155; margin-bottom: 8px;">
                     <b>Structure:</b> Sell {curr_rec['sell_ce']} CE & {curr_rec['sell_pe']} PE | Buy {curr_rec['hedge_ce']} CE & {curr_rec['hedge_pe']} PE (Wings)
                 </div>
-                <div style="font-size: 0.85rem; color: #848e9c; line-height: 1.5;">
+                <div style="font-size: 0.85rem; color: #64748b; line-height: 1.5;">
                     • <b>Overnight Tail-Risk Protection:</b> Unhedged strangles risk unlimited loss on 300+ pt freak gap-openings. Wings strictly cap max possible loss.<br>
                     • <b>Massive Margin Relief:</b> Margin drops from <b>₹1.25 Lakhs</b> (Naked) to <b>~₹38,000</b> per lot (Hedged). Enables <b>3.3x capital efficiency</b>.<br>
                     • <b>Regulatory Safety:</b> Fully compliant with SEBI peak margin rules; eliminates broker margin penalty spikes during midday IV expansion.
@@ -1683,10 +1683,10 @@ with inst_tab1:
                     <span>2. 1:2 Credit Ratio Spread (Directional Drift)</span>
                     <span style="font-size: 0.8rem; color: #ffb300; background: rgba(255,179,0,0.1); padding: 2px 8px; border-radius: 4px;">Zero Opposite Risk</span>
                 </div>
-                <div style="font-size: 0.9rem; color: #cfd8dc; margin-bottom: 8px;">
+                <div style="font-size: 0.9rem; color: #334155; margin-bottom: 8px;">
                     <b>Structure:</b> Buy 1x Near-OTM ({curr_rec['sell_ce'] - 50} CE) & Sell 2x Far-OTM ({curr_rec['sell_ce']} CE)
                 </div>
-                <div style="font-size: 0.85rem; color: #848e9c; line-height: 1.5;">
+                <div style="font-size: 0.85rem; color: #64748b; line-height: 1.5;">
                     • <b>Zero Risk on Reversal:</b> If NIFTY reverses and tanks, the position retains net credit with zero downside risk.<br>
                     • <b>Sweet Spot P&L Peak:</b> Maximum profit is achieved if NIFTY expires right at the sold short strike.<br>
                     • <b>Ideal for Trending Breakouts:</b> Deploy Bull Put 1:2 Ratios when heavyweights surge together with RVOL > 1.8x.
@@ -1710,10 +1710,10 @@ with inst_tab2:
                     <b>Sell {curr_rec['sell_ce']} CE</b>
                     <span style="color: {ce_liq['color']}; font-weight: 700; font-size: 0.85rem;">{ce_liq['badge']}</span>
                 </div>
-                <div style="font-size: 0.82rem; color: #848e9c; margin-top: 4px;">
+                <div style="font-size: 0.82rem; color: #64748b; margin-top: 4px;">
                     Open Interest: <b>{curr_rec.get('ce_oi', 0):,} contracts</b> | Expected Slippage: <b>{ce_liq['slippage_risk']}</b>
                 </div>
-                <div style="font-size: 0.8rem; color: #cfd8dc; margin-top: 4px;">{ce_liq['comment']}</div>
+                <div style="font-size: 0.8rem; color: #334155; margin-top: 4px;">{ce_liq['comment']}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1726,10 +1726,10 @@ with inst_tab2:
                     <b>Sell {curr_rec['sell_pe']} PE</b>
                     <span style="color: {pe_liq['color']}; font-weight: 700; font-size: 0.85rem;">{pe_liq['badge']}</span>
                 </div>
-                <div style="font-size: 0.82rem; color: #848e9c; margin-top: 4px;">
+                <div style="font-size: 0.82rem; color: #64748b; margin-top: 4px;">
                     Open Interest: <b>{curr_rec.get('pe_oi', 0):,} contracts</b> | Expected Slippage: <b>{pe_liq['slippage_risk']}</b>
                 </div>
-                <div style="font-size: 0.8rem; color: #cfd8dc; margin-top: 4px;">{pe_liq['comment']}</div>
+                <div style="font-size: 0.8rem; color: #334155; margin-top: 4px;">{pe_liq['comment']}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1763,10 +1763,10 @@ with inst_tab3:
         st.markdown(
             f"""
             <div class="strike-card" style="margin-bottom: 12px; padding: 14px 18px;">
-                <div style="font-weight: 700; color: #64b5f6; font-size: 0.95rem; margin-bottom: 4px;">{step['step']}</div>
+                <div style="font-weight: 700; color: #2563eb; font-size: 0.95rem; margin-bottom: 4px;">{step['step']}</div>
                 <div style="font-size: 0.85rem; color: #ffb300; margin-bottom: 4px;"><b>Trigger:</b> {step['trigger']}</div>
-                <div style="font-size: 0.85rem; color: #eaecef; margin-bottom: 4px;"><b>Action:</b> {step['action']}</div>
-                <div style="font-size: 0.8rem; color: #848e9c;"><b>Objective:</b> {step['goal']}</div>
+                <div style="font-size: 0.85rem; color: #0f172a; margin-bottom: 4px;"><b>Action:</b> {step['action']}</div>
+                <div style="font-size: 0.8rem; color: #64748b;"><b>Objective:</b> {step['goal']}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1794,10 +1794,10 @@ with inst_tab4:
     st.markdown(
         f"""
         <div class="breakeven-corridor" style="text-align: left; padding: 12px 18px;">
-            <div style="font-size: 0.9rem; color: #eaecef; font-weight: 600;">
+            <div style="font-size: 0.9rem; color: #0f172a; font-weight: 600;">
                 💡 <b>Institutional Efficiency Summary:</b>
             </div>
-            <div style="font-size: 0.85rem; color: #cfd8dc; margin-top: 4px;">
+            <div style="font-size: 0.85rem; color: #334155; margin-top: 4px;">
                 With <b>{format_inr(cap_val)}</b>, deploying naked strangles restricts you to only <b>{c_res['naked_max_lots']} lots</b> with unlimited gap risk.
                 By converting to an <b>Institutional Defined-Risk Iron Condor</b> with cheap protection wings, your safe deployment expands to <b>{c_res['hedged_max_lots']} lots ({c_res['capacity_multiplier']}x larger size)</b>,
                 saving <b>{c_res['margin_saved_pct']}% exchange margin</b> while leaving a 25% cash buffer ({format_inr(cap_val * 0.25)}) against intraday volatility spikes.
@@ -1834,7 +1834,7 @@ with t_col1:
             <div class="metric-label">Central Pivot Range (CPR)</div>
             <div class="metric-val" style="font-size: 1.3rem;">{cpr_d['width_pts']:.1f} pts</div>
             <div class="metric-sub" style="color: {cpr_d['color']};">{cpr_d['badge']}</div>
-            <div style="font-size: 0.75rem; color: #848e9c; margin-top: 4px;">Pivot: ₹{cpr_d['pivot']:,.1f}</div>
+            <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">Pivot: ₹{cpr_d['pivot']:,.1f}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1847,7 +1847,7 @@ with t_col2:
             <div class="metric-label">Camarilla Iron Condor Range</div>
             <div class="metric-val" style="font-size: 1.3rem;">₹{cam_d['l3']:,.0f} - ₹{cam_d['h3']:,.0f}</div>
             <div class="metric-sub" style="color: {cam_d['color']};">{cam_d['badge']}</div>
-            <div style="font-size: 0.75rem; color: #848e9c; margin-top: 4px;">Corridor: {cam_d['range_pts']:.0f} pts</div>
+            <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">Corridor: {cam_d['range_pts']:.0f} pts</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1860,7 +1860,7 @@ with t_col3:
             <div class="metric-label">Trend Strength (ADX 14)</div>
             <div class="metric-val" style="font-size: 1.3rem;">{adx_d['value']:.1f}</div>
             <div class="metric-sub" style="color: {adx_d['color']};">{adx_d['badge']}</div>
-            <div style="font-size: 0.75rem; color: #848e9c; margin-top: 4px;">Threshold: &lt; 20 Sideways | &gt; 25 Trend</div>
+            <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">Threshold: &lt; 20 Sideways | &gt; 25 Trend</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1873,7 +1873,7 @@ with t_col4:
             <div class="metric-label">Momentum (RSI 14)</div>
             <div class="metric-val" style="font-size: 1.3rem;">{rsi_d['value']:.1f}</div>
             <div class="metric-sub" style="color: {rsi_d['color']};">{rsi_d['badge']}</div>
-            <div style="font-size: 0.75rem; color: #848e9c; margin-top: 4px;">ATR Buffer: ±{atr_d['safe_strike_buffer_pts']} pts</div>
+            <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">ATR Buffer: ±{atr_d['safe_strike_buffer_pts']} pts</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1893,29 +1893,29 @@ with tech_tab1:
             <div class="strike-card" style="border-left: 4px solid {cpr_d['color']};">
                 <div class="strike-title">
                     <span>1. Central Pivot Range (CPR)</span>
-                    <span style="font-size: 0.8rem; color: {cpr_d['color']}; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">{cpr_d['badge']}</span>
+                    <span style="font-size: 0.8rem; color: {cpr_d['color']}; background: #eef2f6; padding: 2px 8px; border-radius: 4px;">{cpr_d['badge']}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {cpr_d['simple_term']}
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #848e9c;">TC (Top)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #eaecef;">₹{cpr_d['top']:,.1f}</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">TC (Top)</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{cpr_d['top']:,.1f}</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #848e9c;">Pivot (P)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #64b5f6;">₹{cpr_d['pivot']:,.1f}</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">Pivot (P)</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #2563eb;">₹{cpr_d['pivot']:,.1f}</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #848e9c;">BC (Bottom)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #eaecef;">₹{cpr_d['bottom']:,.1f}</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">BC (Bottom)</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{cpr_d['bottom']:,.1f}</div>
                     </div>
                 </div>
-                <div style="font-size: 0.85rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.85rem; color: #0f172a; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Option Seller Rule:</b><br>{cpr_d['suggestion']}
                 </div>
-                <div style="font-size: 0.8rem; color: #848e9c; margin-top: 8px; display: flex; justify-content: space-between;">
+                <div style="font-size: 0.8rem; color: #64748b; margin-top: 8px; display: flex; justify-content: space-between;">
                     <span><b>Classic R1:</b> ₹{cpr_d['r1']:,.0f} | <b>R2:</b> ₹{cpr_d['r2']:,.0f}</span>
                     <span><b>Classic S1:</b> ₹{cpr_d['s1']:,.0f} | <b>S2:</b> ₹{cpr_d['s2']:,.0f}</span>
                 </div>
@@ -1930,19 +1930,19 @@ with tech_tab1:
             <div class="strike-card" style="border-left: 4px solid {cam_d['color']};">
                 <div class="strike-title">
                     <span>2. Camarilla Intraday Matrix</span>
-                    <span style="font-size: 0.8rem; color: {cam_d['color']}; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">{cam_d['badge']}</span>
+                    <span style="font-size: 0.8rem; color: {cam_d['color']}; background: #eef2f6; padding: 2px 8px; border-radius: 4px;">{cam_d['badge']}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {cam_d['simple_term']}
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; text-align: center;">
                     <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
                         <div style="font-size: 0.7rem; color: #ff5252;">H4 (Breakout)</div>
-                        <div style="font-size: 0.95rem; font-weight: 700; color: #eaecef;">₹{cam_d['h4']:,.0f}</div>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">₹{cam_d['h4']:,.0f}</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
                         <div style="font-size: 0.7rem; color: #ffb300;">H3 (Sell CE)</div>
-                        <div style="font-size: 0.95rem; font-weight: 700; color: #00e676;">₹{cam_d['h3']:,.0f}</div>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #059669;">₹{cam_d['h3']:,.0f}</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
                         <div style="font-size: 0.7rem; color: #ffb300;">L3 (Sell PE)</div>
@@ -1950,13 +1950,13 @@ with tech_tab1:
                     </div>
                     <div style="background: #1a1e29; padding: 8px 4px; border-radius: 4px;">
                         <div style="font-size: 0.7rem; color: #ff5252;">L4 (Breakdown)</div>
-                        <div style="font-size: 0.95rem; font-weight: 700; color: #eaecef;">₹{cam_d['l4']:,.0f}</div>
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">₹{cam_d['l4']:,.0f}</div>
                     </div>
                 </div>
-                <div style="font-size: 0.85rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.85rem; color: #0f172a; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Option Seller Rule:</b><br>{cam_d['suggestion']}
                 </div>
-                <div style="font-size: 0.8rem; color: #848e9c; margin-top: 8px;">
+                <div style="font-size: 0.8rem; color: #64748b; margin-top: 8px;">
                     🛡️ <b>Stop-Loss Rule:</b> If a 15-min candle closes beyond H4 (₹{cam_d['h4']:,.0f}) or L4 (₹{cam_d['l4']:,.0f}), square off or immediately hedge short legs.
                 </div>
             </div>
@@ -1972,26 +1972,26 @@ with tech_tab2:
             <div class="strike-card" style="border-left: 4px solid {bb_d['color']};">
                 <div class="strike-title">
                     <span>1. Bollinger Bands (20-Period, 2-SD)</span>
-                    <span style="font-size: 0.8rem; color: {bb_d['color']}; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">{bb_d['badge']}</span>
+                    <span style="font-size: 0.8rem; color: {bb_d['color']}; background: #eef2f6; padding: 2px 8px; border-radius: 4px;">{bb_d['badge']}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {bb_d['simple_term']} (Bandwidth: <b>{bb_d['bandwidth_pct']}%</b>)
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
                         <div style="font-size: 0.75rem; color: #ff5252;">Upper (+2σ Ceiling)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #eaecef;">₹{bb_d['upper']:,.1f}</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{bb_d['upper']:,.1f}</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #848e9c;">Middle (20 SMA)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #64b5f6;">₹{bb_d['middle']:,.1f}</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">Middle (20 SMA)</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #2563eb;">₹{bb_d['middle']:,.1f}</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #00e676;">Lower (-2σ Floor)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #eaecef;">₹{bb_d['lower']:,.1f}</div>
+                        <div style="font-size: 0.75rem; color: #059669;">Lower (-2σ Floor)</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">₹{bb_d['lower']:,.1f}</div>
                     </div>
                 </div>
-                <div style="font-size: 0.85rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.85rem; color: #0f172a; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Option Seller Rule:</b><br>{bb_d['suggestion']}
                 </div>
             </div>
@@ -2002,25 +2002,25 @@ with tech_tab2:
     with v_c2:
         st.markdown(
             f"""
-            <div class="strike-card" style="border-left: 4px solid #64b5f6;">
+            <div class="strike-card" style="border-left: 4px solid #2563eb;">
                 <div class="strike-title">
                     <span>2. Average True Range (ATR 14)</span>
-                    <span style="font-size: 0.8rem; color: #64b5f6; background: rgba(100,181,246,0.1); padding: 2px 8px; border-radius: 4px;">±{atr_d['value']:.1f} pts Daily Move</span>
+                    <span style="font-size: 0.8rem; color: #2563eb; background: rgba(100,181,246,0.1); padding: 2px 8px; border-radius: 4px;">±{atr_d['value']:.1f} pts Daily Move</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {atr_d['simple_term']}
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #848e9c;">14-Day ATR Range</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #eaecef;">±{atr_d['value']:.1f} pts</div>
+                        <div style="font-size: 0.75rem; color: #64748b;">14-Day ATR Range</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #0f172a;">±{atr_d['value']:.1f} pts</div>
                     </div>
                     <div style="background: #1a1e29; padding: 8px; border-radius: 4px;">
-                        <div style="font-size: 0.75rem; color: #00e676;">Min Safe Strike Buffer (1.25x)</div>
-                        <div style="font-size: 1rem; font-weight: 700; color: #00e676;">{atr_d['safe_strike_buffer_pts']} pts</div>
+                        <div style="font-size: 0.75rem; color: #059669;">Min Safe Strike Buffer (1.25x)</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #059669;">{atr_d['safe_strike_buffer_pts']} pts</div>
                     </div>
                 </div>
-                <div style="font-size: 0.85rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.85rem; color: #0f172a; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Option Seller Rule:</b><br>{atr_d['suggestion']}
                 </div>
             </div>
@@ -2040,10 +2040,10 @@ with tech_tab3:
                 <div style="font-size: 1.5rem; font-weight: 700; color: {adx_d['color']}; margin: 6px 0;">
                     {adx_d['value']:.1f} <span style="font-size: 0.85rem; font-weight: 500;">({adx_d['badge']})</span>
                 </div>
-                <div style="font-size: 0.82rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {adx_d['simple_term']}
                 </div>
-                <div style="font-size: 0.83rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.83rem; color: #0f172a; background: #f8fafc; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Seller Rule:</b><br>{adx_d['suggestion']}
                 </div>
             </div>
@@ -2061,10 +2061,10 @@ with tech_tab3:
                 <div style="font-size: 1.5rem; font-weight: 700; color: {rsi_d['color']}; margin: 6px 0;">
                     {rsi_d['value']:.1f} <span style="font-size: 0.85rem; font-weight: 500;">({rsi_d['badge']})</span>
                 </div>
-                <div style="font-size: 0.82rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {rsi_d['simple_term']}
                 </div>
-                <div style="font-size: 0.83rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.83rem; color: #0f172a; background: #f8fafc; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Seller Rule:</b><br>{rsi_d['suggestion']}
                 </div>
             </div>
@@ -2082,13 +2082,13 @@ with tech_tab3:
                 <div style="font-size: 1rem; font-weight: 700; color: {ma_d['color']}; margin: 6px 0;">
                     {ma_d['badge']}
                 </div>
-                <div style="font-size: 0.8rem; color: #848e9c; margin-bottom: 6px;">
+                <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 6px;">
                     20 EMA: <b>₹{ma_d['ema20']:,.0f}</b> | 50 EMA: <b>₹{ma_d['ema50']:,.0f}</b>
                 </div>
-                <div style="font-size: 0.82rem; color: #848e9c; margin-bottom: 8px;">
+                <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 8px;">
                     <b>Simple Meaning:</b> {ma_d['simple_term']}
                 </div>
-                <div style="font-size: 0.83rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.83rem; color: #0f172a; background: #f8fafc; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Seller Rule:</b><br>{ma_d['suggestion']}
                 </div>
             </div>
@@ -2125,14 +2125,14 @@ with r_c1:
     b_sign = "+" if b_chg >= 0 else ""
     st.markdown(
         f"""
-        <div class="metric-container" style="border-top: 3px solid {brent.get('color', '#848e9c')}; padding: 12px 14px;">
+        <div class="metric-container" style="border-top: 3px solid {brent.get('color', '#64748b')}; padding: 12px 14px;">
             <div class="metric-label" style="display: flex; justify-content: space-between;">
                 <span>Brent Crude</span>
-                <span style="font-size: 0.7rem; color: #848e9c;">USD/bbl</span>
+                <span style="font-size: 0.7rem; color: #64748b;">USD/bbl</span>
             </div>
             <div class="metric-val" style="font-size: 1.35rem;">${brent.get('price', 0.0):.2f}</div>
-            <div class="metric-sub" style="color: {brent.get('color', '#848e9c')};">{b_sign}{b_chg:.2f}%</div>
-            <div style="font-size: 0.72rem; color: #848e9c; margin-top: 4px;">{brent.get('status', '')}</div>
+            <div class="metric-sub" style="color: {brent.get('color', '#64748b')};">{b_sign}{b_chg:.2f}%</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">{brent.get('status', '')}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2145,14 +2145,14 @@ with r_c2:
     d_sign = "+" if d_chg >= 0 else ""
     st.markdown(
         f"""
-        <div class="metric-container" style="border-top: 3px solid {dxy.get('color', '#848e9c')}; padding: 12px 14px;">
+        <div class="metric-container" style="border-top: 3px solid {dxy.get('color', '#64748b')}; padding: 12px 14px;">
             <div class="metric-label" style="display: flex; justify-content: space-between;">
                 <span>Dollar Index</span>
-                <span style="font-size: 0.7rem; color: #848e9c;">DXY</span>
+                <span style="font-size: 0.7rem; color: #64748b;">DXY</span>
             </div>
             <div class="metric-val" style="font-size: 1.35rem;">{dxy.get('price', 0.0):.2f}</div>
-            <div class="metric-sub" style="color: {dxy.get('color', '#848e9c')};">{d_sign}{d_chg:.2f}%</div>
-            <div style="font-size: 0.72rem; color: #848e9c; margin-top: 4px;">{dxy.get('status', '')}</div>
+            <div class="metric-sub" style="color: {dxy.get('color', '#64748b')};">{d_sign}{d_chg:.2f}%</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">{dxy.get('status', '')}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2165,14 +2165,14 @@ with r_c3:
     u_sign = "+" if u_chg >= 0 else ""
     st.markdown(
         f"""
-        <div class="metric-container" style="border-top: 3px solid {usdinr.get('color', '#848e9c')}; padding: 12px 14px;">
+        <div class="metric-container" style="border-top: 3px solid {usdinr.get('color', '#64748b')}; padding: 12px 14px;">
             <div class="metric-label" style="display: flex; justify-content: space-between;">
                 <span>USD / INR</span>
-                <span style="font-size: 0.7rem; color: #848e9c;">Rupee</span>
+                <span style="font-size: 0.7rem; color: #64748b;">Rupee</span>
             </div>
             <div class="metric-val" style="font-size: 1.35rem;">₹{usdinr.get('price', 0.0):.2f}</div>
-            <div class="metric-sub" style="color: {usdinr.get('color', '#848e9c')};">{u_sign}{u_chg:.2f}%</div>
-            <div style="font-size: 0.72rem; color: #848e9c; margin-top: 4px;">{usdinr.get('status', '')}</div>
+            <div class="metric-sub" style="color: {usdinr.get('color', '#64748b')};">{u_sign}{u_chg:.2f}%</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">{usdinr.get('status', '')}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2185,14 +2185,14 @@ with r_c4:
     y_sign = "+" if y_chg >= 0 else ""
     st.markdown(
         f"""
-        <div class="metric-container" style="border-top: 3px solid {us10y.get('color', '#848e9c')}; padding: 12px 14px;">
+        <div class="metric-container" style="border-top: 3px solid {us10y.get('color', '#64748b')}; padding: 12px 14px;">
             <div class="metric-label" style="display: flex; justify-content: space-between;">
                 <span>US 10Y Yield</span>
-                <span style="font-size: 0.7rem; color: #848e9c;">Treasury</span>
+                <span style="font-size: 0.7rem; color: #64748b;">Treasury</span>
             </div>
             <div class="metric-val" style="font-size: 1.35rem;">{us10y.get('price', 0.0):.2f}%</div>
-            <div class="metric-sub" style="color: {us10y.get('color', '#848e9c')};">{y_sign}{y_chg:.2f}%</div>
-            <div style="font-size: 0.72rem; color: #848e9c; margin-top: 4px;">{us10y.get('status', '')}</div>
+            <div class="metric-sub" style="color: {us10y.get('color', '#64748b')};">{y_sign}{y_chg:.2f}%</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">{us10y.get('status', '')}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2205,14 +2205,14 @@ with r_c5:
     v_sign = "+" if v_chg >= 0 else ""
     st.markdown(
         f"""
-        <div class="metric-container" style="border-top: 3px solid {vix.get('color', '#848e9c')}; padding: 12px 14px;">
+        <div class="metric-container" style="border-top: 3px solid {vix.get('color', '#64748b')}; padding: 12px 14px;">
             <div class="metric-label" style="display: flex; justify-content: space-between;">
                 <span>India VIX</span>
-                <span style="font-size: 0.7rem; color: #848e9c;">Volatility</span>
+                <span style="font-size: 0.7rem; color: #64748b;">Volatility</span>
             </div>
             <div class="metric-val" style="font-size: 1.35rem;">{vix.get('price', 0.0):.2f}</div>
-            <div class="metric-sub" style="color: {vix.get('color', '#848e9c')};">{v_sign}{v_chg:.2f}%</div>
-            <div style="font-size: 0.72rem; color: #848e9c; margin-top: 4px;">{vix.get('status', '')}</div>
+            <div class="metric-sub" style="color: {vix.get('color', '#64748b')};">{v_sign}{v_chg:.2f}%</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">{vix.get('status', '')}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2221,7 +2221,7 @@ with r_c5:
 # Google Finance Live Global Summary & Benchmarks Strip
 if m_gf_summary or m_global:
     gf_badge = (
-        f"<span style='color:#00e676; font-weight:600;'>🟢 Live via Google Finance</span>"
+        f"<span style='color:#059669; font-weight:600;'>🟢 Live via Google Finance</span>"
         if m_gf_live
         else "<span style='color:#ffb300; font-weight:600;'>🟡 Cached Macro Snapshot</span>"
     )
@@ -2230,26 +2230,26 @@ if m_gf_summary or m_global:
         # For CBOE VIX, higher is risk-off (red); for indices, positive is green
         is_vix = "VIX" in gm["name"]
         if is_vix:
-            p_color = "#ff5252" if gm["pct"] > 0 else "#00c853"
+            p_color = "#ff5252" if gm["pct"] > 0 else "#16a34a"
         else:
-            p_color = "#00c853" if gm["pct"] >= 0 else "#ff5252"
+            p_color = "#16a34a" if gm["pct"] >= 0 else "#ff5252"
         pills_html += (
-            f"<div style='background: rgba(255,255,255,0.03); border: 1px solid #2a2e39; border-radius: 6px; "
+            f"<div style='background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; "
             f"padding: 6px 10px; min-width: 115px; flex: 1;'>"
-            f"<div style='font-size: 0.72rem; color: #848e9c;'>{gm['name']}</div>"
-            f"<div style='font-size: 0.88rem; font-weight: 700; color: #eaecef;'>{gm['price']} "
+            f"<div style='font-size: 0.72rem; color: #64748b;'>{gm['name']}</div>"
+            f"<div style='font-size: 0.88rem; font-weight: 700; color: #0f172a;'>{gm['price']} "
             f"<span style='font-size: 0.76rem; color: {p_color}; font-weight: 600;'>({gm['pct_str']})</span></div>"
             f"</div>"
         )
 
     st.markdown(
         f"""
-        <div class="strike-card" style="padding: 12px 16px; margin-top: 10px; margin-bottom: 12px; border-left: 4px solid #64b5f6;">
+        <div class="strike-card" style="padding: 12px 16px; margin-top: 10px; margin-bottom: 12px; border-left: 4px solid #2563eb;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                <span style="font-size: 0.86rem; font-weight: 700; color: #eaecef;">🌍 Google Finance Global Macro Summary</span>
-                <span style="font-size: 0.74rem; color: #848e9c;">{gf_badge} • Updated {m_updated} IST • <a href="https://www.google.com/finance/" target="_blank" style="color: #64b5f6; text-decoration: none;">google.com/finance ↗</a></span>
+                <span style="font-size: 0.86rem; font-weight: 700; color: #0f172a;">🌍 Google Finance Global Macro Summary</span>
+                <span style="font-size: 0.74rem; color: #64748b;">{gf_badge} • Updated {m_updated} IST • <a href="https://www.google.com/finance/" target="_blank" style="color: #2563eb; text-decoration: none;">google.com/finance ↗</a></span>
             </div>
-            <div style="font-size: 0.84rem; color: #cfd8dc; line-height: 1.5; margin-bottom: 10px;">
+            <div style="font-size: 0.84rem; color: #334155; line-height: 1.5; margin-bottom: 10px;">
                 {m_gf_summary}
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -2274,15 +2274,15 @@ with macro_tab1:
             with e_cols[idx % len(e_cols)]:
                 st.markdown(
                     f"""
-                    <div class="strike-card" style="padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid #64b5f6;">
+                    <div class="strike-card" style="padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid #2563eb;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-                            <span style="font-size: 0.85rem; font-weight: 700; color: #eaecef;">{earn['company']}</span>
-                            <span style="font-size: 0.72rem; color: #64b5f6; font-weight: 600;">{earn['day']}</span>
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #0f172a;">{earn['company']}</span>
+                            <span style="font-size: 0.72rem; color: #2563eb; font-weight: 600;">{earn['day']}</span>
                         </div>
-                        <div style="font-size: 0.76rem; color: #848e9c;">
+                        <div style="font-size: 0.76rem; color: #64748b;">
                             {earn['quarter']} • {earn['time']}
                         </div>
-                        <div style="font-size: 0.76rem; color: #cfd8dc; margin-top: 4px;">
+                        <div style="font-size: 0.76rem; color: #334155; margin-top: 4px;">
                             EPS Est: <b>{earn['eps_est']}</b> | Rev Est: <b>{earn['rev_est']}</b>
                         </div>
                     </div>
@@ -2296,16 +2296,16 @@ with macro_tab1:
             f"""
             <div class="strike-card" style="border-left: 4px solid {ev['impact_color']}; padding: 14px 18px; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <span style="font-size: 1.05rem; font-weight: 700; color: #eaecef;">{ev['event']}</span>
-                    <span style="font-size: 0.78rem; font-weight: 700; color: {ev['impact_color']}; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">{ev['impact']} IMPACT</span>
+                    <span style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">{ev['event']}</span>
+                    <span style="font-size: 0.78rem; font-weight: 700; color: {ev['impact_color']}; background: #eef2f6; padding: 2px 8px; border-radius: 4px;">{ev['impact']} IMPACT</span>
                 </div>
-                <div style="font-size: 0.82rem; color: #848e9c; margin-bottom: 6px;">
+                <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 6px;">
                     <b>Schedule:</b> {ev['frequency']} | <b>Affected Sectors:</b> {ev['affected_sectors']}
                 </div>
-                <div style="font-size: 0.85rem; color: #cfd8dc; margin-bottom: 8px;">
+                <div style="font-size: 0.85rem; color: #334155; margin-bottom: 8px;">
                     <b>Catalyst Focus:</b> {ev['key_focus']}
                 </div>
-                <div style="font-size: 0.84rem; color: #eaecef; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px; border: 1px solid #2a2e39;">
+                <div style="font-size: 0.84rem; color: #0f172a; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <b>💡 Option Seller Playbook:</b><br>{ev['seller_rule']}
                 </div>
             </div>
@@ -2325,14 +2325,14 @@ with macro_tab2:
                     f"""
                     <div class="strike-card" style="padding: 12px 16px; margin-bottom: 10px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <span style="font-size: 0.75rem; color: {item['tag_color']}; font-weight: 600; background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 4px;">{item['tag']}</span>
-                            <span style="font-size: 0.72rem; color: #848e9c;">{pub_meta}</span>
+                            <span style="font-size: 0.75rem; color: {item['tag_color']}; font-weight: 600; background: #f1f5f9; padding: 1px 6px; border-radius: 4px;">{item['tag']}</span>
+                            <span style="font-size: 0.72rem; color: #64748b;">{pub_meta}</span>
                         </div>
-                        <div style="font-size: 0.88rem; font-weight: 600; color: #eaecef; line-height: 1.4; margin-bottom: 6px;">
+                        <div style="font-size: 0.88rem; font-weight: 600; color: #0f172a; line-height: 1.4; margin-bottom: 6px;">
                             {item['title']}
                         </div>
                         <div style="text-align: right;">
-                            <a href="{item['link']}" target="_blank" style="color: #64b5f6; font-size: 0.75rem; text-decoration: none; font-weight: 600;">Read Full Story ↗</a>
+                            <a href="{item['link']}" target="_blank" style="color: #2563eb; font-size: 0.75rem; text-decoration: none; font-weight: 600;">Read Full Story ↗</a>
                         </div>
                     </div>
                     """,
@@ -2349,10 +2349,10 @@ with macro_tab3:
             f"""
             <div class="strike-card" style="border-left: 4px solid {r['color']}; padding: 12px 16px; margin-bottom: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <span style="font-size: 0.95rem; font-weight: 700; color: #eaecef;">{r['range']}</span>
+                    <span style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">{r['range']}</span>
                     <span style="font-size: 0.8rem; font-weight: 700; color: {r['color']};">{r['state']}</span>
                 </div>
-                <div style="font-size: 0.85rem; color: #cfd8dc;">
+                <div style="font-size: 0.85rem; color: #334155;">
                     {r['rule']}
                 </div>
             </div>
@@ -2383,7 +2383,7 @@ for idx, (_, row) in enumerate(market["top5_heavyweights"].iterrows()):
             <div class="metric-container" style="padding: 10px 14px;">
                 <div style="display: flex; justify-content: space-between;">
                     <b>{row['symbol_clean']}</b>
-                    <span style="color: #848e9c; font-size: 0.75rem;">Wt: {row['weight']:.1f}%</span>
+                    <span style="color: #64748b; font-size: 0.75rem;">Wt: {row['weight']:.1f}%</span>
                 </div>
                 <div style="font-size: 1.15rem; font-weight: 700; margin: 4px 0;">
                     {format_inr(row['lastPrice'])}
@@ -2391,7 +2391,7 @@ for idx, (_, row) in enumerate(market["top5_heavyweights"].iterrows()):
                 <div style="font-size: 0.85rem;" class="{s_class}">
                     {s_sign}{p_chg:.2f}% ({s_sign}{pts:.1f} pts)
                 </div>
-                <div style="font-size: 0.75rem; color: {'#00e676' if rvol >= 1.5 else '#848e9c'}; margin-top: 4px;">
+                <div style="font-size: 0.75rem; color: {'#059669' if rvol >= 1.5 else '#64748b'}; margin-top: 4px;">
                     RVOL: <b>{rvol:.2f}x</b> | {row['volume_status']}
                 </div>
             </div>
@@ -2825,24 +2825,24 @@ if holdings_list:
     p_pnl = port_analysis["total_pnl"]
     p_pct = port_analysis["total_pnl_pct"]
     p_counts = port_analysis["counts"]
-    p_color = "#00e676" if p_pnl >= 0 else "#ff5252"
+    p_color = "#059669" if p_pnl >= 0 else "#ff5252"
     p_sign = "+" if p_pnl >= 0 else ""
 
     sp1, sp2, sp3, sp4 = st.columns(4)
     with sp1:
         st.markdown(
-            f"<div class='metric-container' style='border-top:3px solid #64b5f6;padding:12px 14px;'>"
+            f"<div class='metric-container' style='border-top:3px solid #2563eb;padding:12px 14px;'>"
             f"<div class='metric-label'>Invested Value</div>"
             f"<div class='metric-val' style='font-size:1.35rem;'>₹{p_inv:,.0f}</div>"
-            f"<div style='font-size:0.74rem;color:#848e9c;'>{len(p_stocks)} Stock(s)</div></div>",
+            f"<div style='font-size:0.74rem;color:#64748b;'>{len(p_stocks)} Stock(s)</div></div>",
             unsafe_allow_html=True,
         )
     with sp2:
         st.markdown(
-            f"<div class='metric-container' style='border-top:3px solid #64b5f6;padding:12px 14px;'>"
+            f"<div class='metric-container' style='border-top:3px solid #2563eb;padding:12px 14px;'>"
             f"<div class='metric-label'>Current Value</div>"
             f"<div class='metric-val' style='font-size:1.35rem;'>₹{p_cur:,.0f}</div>"
-            f"<div style='font-size:0.74rem;color:#848e9c;'>Live Market Value</div></div>",
+            f"<div style='font-size:0.74rem;color:#64748b;'>Live Market Value</div></div>",
             unsafe_allow_html=True,
         )
     with sp3:
@@ -2855,13 +2855,13 @@ if holdings_list:
         )
     with sp4:
         st.markdown(
-            f"<div class='metric-container' style='border-top:3px solid #00e676;padding:12px 14px;'>"
+            f"<div class='metric-container' style='border-top:3px solid #059669;padding:12px 14px;'>"
             f"<div class='metric-label'>AI / Technical Signals</div>"
             f"<div class='metric-val' style='font-size:1.05rem;'>"
-            f"<span style='color:#00e676;'>{p_counts['BUY']} Buy</span> • "
-            f"<span style='color:#64b5f6;'>{p_counts['HOLD']} Hold</span> • "
+            f"<span style='color:#059669;'>{p_counts['BUY']} Buy</span> • "
+            f"<span style='color:#2563eb;'>{p_counts['HOLD']} Hold</span> • "
             f"<span style='color:#ff5252;'>{p_counts['SELL']} Sell</span></div>"
-            f"<div style='font-size:0.74rem;color:#848e9c;'>3-Yr Horizon: ROE + 200-SMA + Growth</div></div>",
+            f"<div style='font-size:0.74rem;color:#64748b;'>3-Yr Horizon: ROE + 200-SMA + Growth</div></div>",
             unsafe_allow_html=True,
         )
 
@@ -2876,25 +2876,25 @@ if holdings_list:
     shown_stocks = [s for s in p_stocks if filter_bucket == "All" or s["bucket"] == filter_bucket]
 
     for st_item in shown_stocks:
-        s_pnl_col = "#00e676" if st_item["pnl"] >= 0 else "#ff5252"
+        s_pnl_col = "#059669" if st_item["pnl"] >= 0 else "#ff5252"
         s_sign = "+" if st_item["pnl"] >= 0 else ""
         st.markdown(
             f"""
             <div class="strike-card" style="padding: 12px 16px; margin-bottom: 8px; border-left: 4px solid {st_item['color']};">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
                     <div>
-                        <span style="font-size: 1.0rem; font-weight: 800; color: #eaecef;">{st_item['symbol']}</span>
-                        <span style="font-size: 0.78rem; color: #848e9c; margin-left: 8px;">Qty: {st_item['qty']} • Avg: ₹{st_item['avg_price']:,.2f} → LTP: ₹{st_item['ltp']:,.2f}</span>
+                        <span style="font-size: 1.0rem; font-weight: 800; color: #0f172a;">{st_item['symbol']}</span>
+                        <span style="font-size: 0.78rem; color: #64748b; margin-left: 8px;">Qty: {st_item['qty']} • Avg: ₹{st_item['avg_price']:,.2f} → LTP: ₹{st_item['ltp']:,.2f}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <span style="font-size: 0.88rem; font-weight: 700; color: {s_pnl_col};">{s_sign}₹{st_item['pnl']:,.0f} ({s_sign}{st_item['pnl_pct']:.1f}%)</span>
-                        <span style="font-size: 0.76rem; font-weight: 800; color: {st_item['color']}; background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 4px;">{st_item['action']}</span>
+                        <span style="font-size: 0.76rem; font-weight: 800; color: {st_item['color']}; background: #eef2f6; padding: 3px 10px; border-radius: 4px;">{st_item['action']}</span>
                     </div>
                 </div>
-                <div style="font-size: 0.78rem; color: #848e9c; margin-bottom: 4px;">
+                <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 4px;">
                     <b>ROE:</b> {st_item.get('roe_pct', 0)}% | <b>P/E:</b> {st_item.get('pe', 0)} | <b>Rev Growth:</b> {st_item.get('rev_g', 0):+.1f}% | <b>Analyst Upside:</b> {st_item.get('upside_pct', 0):+.1f}% | <b>200-SMA:</b> ₹{st_item.get('sma200', st_item['sma50']):,.1f} | <b>RSI:</b> {st_item['rsi']} | <b>Score:</b> {st_item['score']}/100
                 </div>
-                <div style="font-size: 0.83rem; color: #cfd8dc; line-height: 1.4;">
+                <div style="font-size: 0.83rem; color: #334155; line-height: 1.4;">
                     {st_item['reason']}
                 </div>
             </div>
@@ -2923,23 +2923,23 @@ if top_picks:
     pk_cols = st.columns(2)
     for idx, pick in enumerate(top_picks):
         with pk_cols[idx % 2]:
-            up_col = "#00e676" if pick["upside_pct"] >= 10 else "#64b5f6"
+            up_col = "#059669" if pick["upside_pct"] >= 10 else "#2563eb"
             st.markdown(
                 f"""
                 <div class="strike-card" style="padding: 12px 16px; margin-bottom: 10px; border-left: 4px solid {up_col};">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                         <div>
-                            <span style="font-size: 1.0rem; font-weight: 800; color: #eaecef;">{pick['symbol']}</span>
-                            <span style="font-size: 0.76rem; color: #848e9c; margin-left: 6px;">{pick['sector']}</span>
+                            <span style="font-size: 1.0rem; font-weight: 800; color: #0f172a;">{pick['symbol']}</span>
+                            <span style="font-size: 0.76rem; color: #64748b; margin-left: 6px;">{pick['sector']}</span>
                         </div>
-                        <span style="font-size: 0.75rem; font-weight: 800; color: {up_col}; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">
+                        <span style="font-size: 0.75rem; font-weight: 800; color: {up_col}; background: #eef2f6; padding: 2px 8px; border-radius: 4px;">
                             {pick['analyst_rating']} • Score {pick['score']}/100
                         </span>
                     </div>
-                    <div style="font-size: 0.82rem; color: #cfd8dc; margin-bottom: 4px;">
+                    <div style="font-size: 0.82rem; color: #334155; margin-bottom: 4px;">
                         <b>LTP:</b> ₹{pick['ltp']:,.2f} | <b>Analyst Upside:</b> <span style="color:{up_col}; font-weight:700;">{pick['upside_pct']:+.1f}%</span> | <b>ROE:</b> {pick['roe_pct']}% | <b>P/E:</b> {pick['pe']} | <b>RSI:</b> {pick['rsi']}
                     </div>
-                    <div style="font-size: 0.8rem; color: #848e9c; line-height: 1.4;">
+                    <div style="font-size: 0.8rem; color: #64748b; line-height: 1.4;">
                         <b>Catalyst:</b> {pick['macro_note']}
                     </div>
                 </div>
